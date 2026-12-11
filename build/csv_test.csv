@@ -1,0 +1,4 @@
+PuzzleId,FEN,Moves,Rating,RatingDeviation,Popularity,NbPlays,Themes,GameUrl,OpeningTags
+T0000,2b1k2n/Q7/8/8/8/5P2/P7/RN1QK1N1 b Q - 0 25,e8f8 d1d8,900,70,95,1000,mate mateIn1,https://lichess.org/x,
+T0001,1n1qkbnr/3pp2p/8/2Q2p2/6p1/R1P1PP1P/1P1P2B1/2B1K1NR b Kk - 0 14,f5f4 c5h5,900,70,95,1000,mate mateIn1,https://lichess.org/x,
+T0002,1n2k3/5p2/2pppB2/8/8/N2K1P2/P3Pr2/1R6 b - - 0 30,e8f8 b1b8,900,70,95,1000,mate mateIn1,https://lichess.org/x,
