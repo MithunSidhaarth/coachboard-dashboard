@@ -139,6 +139,66 @@
   .ctl{margin:18px 0}
   .ctl label{display:flex;justify-content:space-between;font-size:13px;color:var(--ink-soft);margin-bottom:10px}
   .ctl label b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+    /* coach bubble */
+  .coach{display:flex;gap:12px;align-items:flex-start;margin-top:16px;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg)}
+  .coach.pop{animation:pop .28s ease-out}
+  @keyframes pop{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .cavatar{width:32px;height:32px;flex:0 0 auto;border-radius:10px;background:linear-gradient(135deg,#A9B8FF,#6F86FF);display:flex;align-items:center;justify-content:center}
+  .cname{font-size:12px;color:var(--ink-mute);font-weight:500;margin-bottom:1px}
+  .coach .toast{margin:0;min-height:0;font-size:14.5px;font-weight:400;line-height:1.5;color:var(--ink)}
+  .coach .toast.ok{color:#B9F0D3} .coach .toast.bad{color:#FFC2B8} .coach .toast.info{color:var(--ink)}
+  .coach .toast:empty::before{content:"Ready when you are.";color:var(--ink-mute)}
+
+  /* board overlay: arrows, rings, marks */
+  #overlay{position:absolute;inset:10px;width:calc(100% - 20px);height:calc(100% - 20px);z-index:5;pointer-events:none}
+  .ov .shaft{stroke-width:20;stroke-linecap:round;fill:none}
+  .ov .head{stroke:none}
+  .ov.good .shaft{stroke:rgba(91,214,154,.85)} .ov.good .head{fill:rgba(91,214,154,.85)}
+  .ov.bad .shaft{stroke:rgba(255,106,88,.85)} .ov.bad .head{fill:rgba(255,106,88,.85)}
+  .ov.hint .shaft{stroke:rgba(142,162,255,.9)} .ov.hint .head{fill:rgba(142,162,255,.9)}
+  .ov.anim .shaft{animation:draw .45s cubic-bezier(.4,0,.2,1) forwards}
+  .ov.anim .head{opacity:0;animation:fadein .15s .38s forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  @keyframes fadein{to{opacity:1}}
+  .ov .ring{fill:none;stroke:var(--accent);stroke-width:7}
+  .ov.anim .ring{transform-box:fill-box;transform-origin:center;animation:pulse 1.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.86)}}
+  .ov .xbg{fill:rgba(255,92,72,.82)} .ov .x{stroke:#fff;stroke-width:7;stroke-linecap:round}
+  .ov .blk{fill:rgba(11,14,19,.28)}
+  .ov.anim.bad,.ov.anim.muted{opacity:0;animation:fadein .25s forwards}
+  .ov.anim.good{opacity:1}
+
+  /* drag */
+  .dragpc{position:fixed;left:0;top:0;z-index:60;pointer-events:none;display:flex;align-items:center;justify-content:center;opacity:0}
+  .dragpc.on{opacity:1}
+  .dragpc .pc{width:100%;height:100%;transform:scale(1.12);filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))}
+  .sq.lift .pc{opacity:.25}
+  .sq.over::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 4px rgba(142,162,255,.95);z-index:1}
+  .board{touch-action:none}
+
+  /* how to play */
+  .howto{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(5,7,10,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  .howto.on{display:flex}
+  .howto .sheet{width:min(520px,100%);background:var(--surface);border:1px solid var(--line2);border-radius:24px;padding:26px;box-shadow:0 30px 90px rgba(0,0,0,.6);animation:rise .35s cubic-bezier(.2,1,.3,1)}
+  @keyframes rise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+  .howto h2{margin:0;font-size:24px;letter-spacing:-.03em}
+  .howto .lede{color:var(--ink-mute);margin:4px 0 18px;font-size:14px}
+  .demo-board{display:grid;grid-template-columns:repeat(5,1fr);width:100%;max-width:260px;aspect-ratio:5/3;border-radius:12px;overflow:hidden;position:relative;margin:0 auto 20px;grid-template-rows:repeat(3,1fr)}
+  .demo-board i{display:block}
+  .demo-board i:nth-child(odd){background:var(--bl)} .demo-board i:nth-child(even){background:var(--bd)}
+  .demo-pc{position:absolute;width:20%;height:33.33%;left:0;top:66.66%;background:center/80% no-repeat;animation:demo 3.2s cubic-bezier(.5,0,.2,1) infinite}
+  .demo-target{position:absolute;width:20%;height:33.33%;left:60%;top:0;box-shadow:inset 0 0 0 3px rgba(142,162,255,.95);border-radius:2px;animation:blink 3.2s infinite}
+  @keyframes demo{0%,25%{transform:none}55%,85%{transform:translate(300%,-200%)}100%{transform:none}}
+  @keyframes blink{0%,20%{opacity:0}30%,55%{opacity:1}60%,100%{opacity:0}}
+  .steps{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+  .steps li{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start}
+  .steps .n{width:28px;height:28px;border-radius:50%;background:var(--surface3);color:var(--ink);font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center}
+  .steps b{display:block;font-weight:600;font-size:14.5px}
+  .steps span{color:var(--ink-soft);font-size:13.5px}
+  .howto .go{margin-top:22px;width:100%;margin-left:0}
+  .linkbtn{font:inherit;font-size:13px;font-weight:500;background:none;border:0;color:var(--ink-soft);cursor:pointer;padding:6px 10px;border-radius:999px}
+  .linkbtn:hover{color:var(--ink);background:var(--surface)}
+
   /* custom sliders */
   input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:20px;margin:0;background:transparent;cursor:pointer;--p:50%}
   input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--accent) var(--p),var(--surface3) var(--p))}
@@ -193,6 +253,7 @@
       </div>
     </div>
     <div class="srcseg">
+      <button class="linkbtn" id="howtoBtn">How to play</button>
       <select class="selx" id="diffSel" style="display:none" aria-label="Lichess difficulty">
         <option value="">Any difficulty</option><option value="easiest">Easiest</option><option value="easier">Easier</option>
         <option value="normal" selected>Normal</option><option value="harder">Harder</option><option value="hardest">Hardest</option>
@@ -210,6 +271,7 @@
     <div>
       <div class="boardwrap">
         <div class="board" id="board" aria-label="chess board"></div>
+        <svg id="overlay" viewBox="0 0 800 800" aria-hidden="true"></svg>
         <canvas id="confetti"></canvas>
         <div class="banner" id="banner"></div>
         <div class="promo" id="promo"><div class="box" id="promoBox"></div></div>
@@ -218,7 +280,7 @@
         <span class="prompt" id="prompt">Loading…</span>
         <span class="turnpill" id="turnpill"></span>
       </div>
-      <div class="toast info" id="toast"></div>
+      <div class="coach" id="coach" aria-live="polite"><div class="cavatar"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path transform="translate(4,2) scale(1.05)" fill="#0B0E13" d="M11 2c-1 3-5 4-7 9-1 2-2 5 0 7l3-2c-1 3-3 4-3 8 0 2 1 3 1 5h18c1-5 2-9 1-14C23 16 20 9 16 5c0-1 1-2 0-3-1 0-2 1-3 1 0-1 0-2-2-1z"/></svg></div><div><div class="cname">Coach</div><div class="toast info" id="toast"></div></div></div>
       <div class="controls">
         <button class="btn" id="hintBtn">Hint</button>
         <button class="btn ghost" id="solveBtn">Show solution</button>
@@ -275,6 +337,22 @@
     Lichess API and needs an internet connection. <b>CSV file</b> trains on the real <code>lichess_db_puzzle.csv</code>
     (CC0, <a href="https://database.lichess.org/">database.lichess.org</a>), all 6.2M tactics. Progress is saved in this browser only.
     Pieces: cburnett set by Colin M.L. Burnett (GPLv2+).
+  </div>
+</div>
+
+
+<div class="howto" id="howto" role="dialog" aria-modal="true" aria-labelledby="howtoTitle">
+  <div class="sheet">
+    <h2 id="howtoTitle">How to play</h2>
+    <p class="lede">Every puzzle is a real position with one winning idea.</p>
+    <div class="demo-board" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      <div class="demo-target"></div><div class="demo-pc" style="background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0iI2ZmZiIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik04IDEyYTIgMiAwIDEgMS00IDAgMiAyIDAgMSAxIDQgMHptMTYuNS00LjVhMiAyIDAgMSAxLTQgMCAyIDIgMCAxIDEgNCAwek00MSAxMmEyIDIgMCAxIDEtNCAwIDIgMiAwIDEgMSA0IDB6TTE2IDguNWEyIDIgMCAxIDEtNCAwIDIgMiAwIDEgMSA0IDB6TTMzIDlhMiAyIDAgMSAxLTQgMCAyIDIgMCAxIDEgNCAweiIvPjxwYXRoIGQ9Ik05IDI2YzguNS0xLjUgMjEtMS41IDI3IDBsMi0xMi03IDExVjExbC01LjUgMTMuNS0zLTE1LTMgMTUtNS41LTE0VjI1TDcgMTRsMiAxMnoiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+PHBhdGggZD0iTTkgMjZjMCAyIDEuNSAyIDIuNSA0IDEgMS41IDEgMSAuNSAzLjUtMS41IDEtMS41IDIuNS0xLjUgMi41LTEuNSAxLjUuNSAyLjUuNSAyLjUgNi41IDEgMTYuNSAxIDIzIDAgMCAwIDEuNS0xIDAtMi41IDAgMCAuNS0xLjUtMS0yLjUtLjUtMi41LS41LTIgLjUtMy41IDEtMiAyLjUtMiAyLjUtNC04LjUtMS41LTE4LjUtMS41LTI3IDB6IiBzdHJva2UtbGluZWNhcD0iYnV0dCIvPjxwYXRoIGQ9Ik0xMS41IDMwYzMuNS0xIDE4LjUtMSAyMiAwTTEyIDMzLjVjNi0xIDE1LTEgMjEgMCIgZmlsbD0ibm9uZSIvPjwvZz48L3N2Zz4=')"></div></div>
+    <ol class="steps">
+      <li><span class="n">1</span><div><b>Read the goal</b><span>The heading under the board says what to find, like “Mate in 1”, and whose move it is.</span></div></li>
+      <li><span class="n">2</span><div><b>Drag or tap to move</b><span>Drag a piece onto a square, or tap it and then tap where it goes. Dots show legal moves.</span></div></li>
+      <li><span class="n">3</span><div><b>Use the coach</b><span>Stuck? Hint first points at the right piece, then draws the move. Wrong moves are explained with arrows on the board.</span></div></li>
+    </ol>
+    <button class="btn primary go" id="howtoGo">Start solving</button>
   </div>
 </div>
 
@@ -347,7 +425,6 @@ function render(){
     if(legalTo.includes(name)){ const d=document.createElement("span"); d.className=pc?"ring2":"dot"; sq.appendChild(d); }
     if((orient==="w"&&r===7)||(orient==="b"&&r===0)){ const c=document.createElement("span"); c.className="coord file"; c.textContent=FILES[f]; sq.appendChild(c); }
     if((orient==="w"&&f===0)||(orient==="b"&&f===7)){ const c=document.createElement("span"); c.className="coord rank"; c.textContent=(8-r); sq.appendChild(c); }
-    sq.addEventListener("click",()=>onSquare(name));
     board.appendChild(sq);
   }
   justMoved=null;
@@ -356,6 +433,7 @@ function kingSquare(color){ const b=game.board(); for(let r=0;r<8;r++)for(let f=
 
 /* slide overlay for a satisfying move feel (visual only) */
 function slide(from,to,glyph,color){
+  if(noSlide) return;
   try{
     const board=$("board"), br=board.getBoundingClientRect();
     const fe=sqEl(from), te=sqEl(to); if(!fe||!te) return;
@@ -397,19 +475,20 @@ function doMove(from,to,promo){
   const correct=(uci===expected)||((noMoreSolver||isLast(expIdx))&&game.in_checkmate());
   selected=null; legalTo=[];
   if(!correct){
+    const why=explainWrong(mv);
     game.undo(); render(); puzzleMistake=true;
     const e=sqEl(to); if(e) e.classList.add("err");
     $("board").classList.add("shake"); setTimeout(()=>$("board").classList.remove("shake"),420);
-    sWrong(); setToast("Not the move — try again.","bad"); return;
+    sWrong(); coachSay(why.text,"bad"); clearOverlay(); resetHintKeep(); if(why.arrow) addOverlay({type:"arrow",from:why.arrow.from,to:why.arrow.to,kind:"bad"}); return;
   }
-  lastMove={from,to}; justMoved=to; render();
+  lastMove={from,to}; justMoved=to; render(); clearOverlay(); resetHint();
   slide(from,to,GLYPH[mv.piece], pcInfo.color); sMove();
   const g=sqEl(to); if(g) g.classList.add("good");
   expIdx++;
   if(isLast(expIdx-1)||game.in_checkmate()||game.game_over()||expIdx>=cur.line.length){ onSolved(); return; }
-  busy=true; setToast("Good — keep going.","ok");
+  busy=true; coachSay("Good move. Watch the reply.","ok");
   setTimeout(()=>{ if(!busy) return;
-    const opp=cur.line[expIdx]; if(opp){ const m=uciToMove(opp); const pi=game.get(m.from); const r=game.move(m); if(r){ lastMove={from:m.from,to:m.to}; justMoved=m.to; render(); slide(m.from,m.to,GLYPH[r.piece],pi.color); sOpp(); } expIdx++; }
+    const opp=cur.line[expIdx]; if(opp){ const m=uciToMove(opp); const pi=game.get(m.from); const r=game.move(m); if(r){ lastMove={from:m.from,to:m.to}; justMoved=m.to; render(); slide(m.from,m.to,GLYPH[r.piece],pi.color); sOpp(); coachSay(`Good. ${sideName(r.color)} replied ${r.san}. Keep the pressure on.`,"ok"); } expIdx++; }
     busy=false; promptFor();
   },430);
 }
@@ -428,6 +507,7 @@ function onSolved(){
   $("turnpill").style.display="none";
   if(clean){ sWin(); confetti(); showBanner(game.in_checkmate()?"Checkmate! ♛":"Solved! ✓"); setToast("Solved cleanly!"+(stats.streak>1?"  "+stats.streak+" in a row 🔥":""),"ok"); }
   else setToast("Solved — with a slip.","info");
+  coachSolved(clean,false); firstPuzzle=false;
 }
 function adjustRating(res){ const pr=cur.rating,sr=stats.rating; const exp=1/(1+Math.pow(10,(pr-sr)/400)); stats.rating=Math.max(400,Math.min(2800,sr+28*(res-exp))); }
 
@@ -447,7 +527,7 @@ function showBanner(txt){ const b=$("banner"); b.textContent=txt; b.classList.ad
 function loadPuzzle(raw){
   cur=normalize(raw); game=new Chess(cur.fen); orient=cur.solver;
   expIdx=0; selected=null; legalTo=[]; lastMove=null; justMoved=null; puzzleMistake=false; busy=false;
-  $("banner").classList.remove("show"); $("turnpill").style.display=""; $("pinfo").innerHTML="Details appear once you solve it or reveal the answer."; setToast("","info");
+  $("banner").classList.remove("show"); $("turnpill").style.display=""; $("pinfo").innerHTML="Details appear once you solve it or reveal the answer."; setToast("","info"); clearOverlay(); resetHint();
   $("pidLine").textContent="Puzzle "+cur.id+"  ·  rating "+cur.rating;
   render();
   if(cur.oppFirst){ busy=true; $("prompt").textContent="…"; $("turnpill").textContent="";
@@ -457,7 +537,7 @@ function loadPuzzle(raw){
 }
 function promptFor(){ const th=cur.themes; let t="Find the best move";
   if(th.includes("mateIn1"))t="Mate in 1"; else if(th.includes("mateIn2"))t="Mate in 2"; else if(th.includes("mateIn3"))t="Mate in 3"; else if(th.includes("mate"))t="Find the mate";
-  $("prompt").textContent=t; const tp=$("turnpill"); tp.className="turnpill "+cur.solver; tp.textContent=(cur.solver==="w"?"White":"Black")+" to move"; }
+  $("prompt").textContent=t; const tp=$("turnpill"); tp.className="turnpill "+cur.solver; tp.textContent=(cur.solver==="w"?"White":"Black")+" to move"; if(expIdx<=firstSolverIdx(cur)) coachIntro(); }
 
 function pickNext(){ const band=+$("band").value; let c=pool.filter(p=>!solvedIds.has(p.id));
   if(selectedThemes.size) c=c.filter(p=>(p.themes||[]).some(t=>selectedThemes.has(t)));
@@ -496,11 +576,9 @@ async function liveNext(){
 /* ---------- reveal / hint / solution ---------- */
 function revealInfo(){ $("pinfo").innerHTML="<b>"+cur.id+"</b> · rating "+cur.rating+"<br>"+cur.themes.map(t=>'<span class="tag">'+t+'</span>').join(""); }
 function showSolution(){ if(!cur||busy) return; game=new Chess(cur.fen); lastMove=null; selected=null; legalTo=[]; busy=true; let i=0; const line=cur.line;
-  const step=()=>{ if(i>=line.length){ busy=false; render(); if(!solvedIds.has(cur.id)){ stats.attempts++; stats.streak=0; adjustRating(0); solvedIds.add(cur.id); saveStats(); renderStats(0);} revealInfo(); setToast("Solution shown.","info"); return; }
-    const m=uciToMove(line[i]); const pi=game.get(m.from); const r=game.move(m); if(r){ lastMove={from:m.from,to:m.to}; justMoved=m.to; render(); slide(m.from,m.to,GLYPH[r.piece],pi?pi.color:"b"); i%2===(cur.oppFirst?0:1)?sOpp():sMove(); } i++; setTimeout(step,560); };
+  const step=()=>{ if(i>=line.length){ busy=false; render(); if(!solvedIds.has(cur.id)){ stats.attempts++; stats.streak=0; adjustRating(0); solvedIds.add(cur.id); saveStats(); renderStats(0);} revealInfo(); clearOverlay(); if(game.in_checkmate()) coachSolved(false,true); else coachSay("That's the full line. Replay it in your head once, then try the next puzzle.","info"); return; }
+    const m=uciToMove(line[i]); const pi=game.get(m.from); const r=game.move(m); if(r){ lastMove={from:m.from,to:m.to}; justMoved=m.to; render(); clearOverlay(); addOverlay({type:"arrow",from:m.from,to:m.to,kind:r.color===cur.solver?"good":"bad"}); slide(m.from,m.to,GLYPH[r.piece],pi?pi.color:"b"); i%2===(cur.oppFirst?0:1)?sOpp():sMove(); } i++; setTimeout(step,560); };
   expIdx=line.length; puzzleMistake=true; step(); }
-function hint(){ if(!cur||busy||game.turn()!==cur.solver) return; const exp=cur.line[expIdx]; if(!exp) return;
-  selected=exp.slice(0,2); legalTo=game.moves({square:selected,verbose:true}).map(m=>m.to); puzzleMistake=true; render(); setToast("Hint: move the highlighted piece.","info"); }
 function setToast(t,cls){ const el=$("toast"); el.textContent=t; el.className="toast "+(cls||"info"); }
 
 /* ---------- themes ---------- */
@@ -547,10 +625,176 @@ function setSource(s){
 }
 $("srcSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{ ac(); if(b.dataset.s===sourceMode && sourceMode!=="csv"){return;} if(b.dataset.s==="csv"){ $("srcSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); $("diffSel").style.display="none"; $("csvFile").click(); return;} setSource(b.dataset.s); });
 
+
+/* ================= COACH: overlay arrows, explanations, drag & drop, how-to ================= */
+const PNAME={p:"pawn",n:"knight",b:"bishop",r:"rook",q:"queen",k:"king"};
+const sideName=c=>c==="w"?"White":"Black";
+let hintLevel=0, overlayItems=[], noSlide=false, firstPuzzle=true;
+
+/* ---- overlay drawing (SVG, 800x800, follows board orientation) ---- */
+function sqXY(s){ const f=FILES.indexOf(s[0]), r=+s[1]; return orient==="w"?[f*100+50,(8-r)*100+50]:[(7-f)*100+50,(r-1)*100+50]; }
+function clearOverlay(){ overlayItems=[]; $("overlay").innerHTML=""; }
+function addOverlay(item){ overlayItems.push(item); drawItem(item,true); }
+function redrawOverlay(){ $("overlay").innerHTML=""; overlayItems.forEach(i=>drawItem(i,false)); }
+function svgEl(t,a){ const e=document.createElementNS("http://www.w3.org/2000/svg",t); for(const k in a) e.setAttribute(k,a[k]); return e; }
+function drawItem(it,animate){
+  const ov=$("overlay"), g=svgEl("g",{class:"ov "+it.kind+(animate?" anim":"")});
+  if(it.type==="arrow"){
+    const [x1,y1]=sqXY(it.from), [x2,y2]=sqXY(it.to);
+    const dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy), ux=dx/L, uy=dy/L;
+    const ex=x2-ux*34, ey=y2-uy*34, len=Math.max(1,L-34);
+    const line=svgEl("line",{x1,y1,x2:ex,y2:ey,class:"shaft","stroke-dasharray":len,"stroke-dashoffset":animate?len:0});
+    line.style.setProperty("--len",len);
+    const hx=x2-ux*6, hy=y2-uy*6, px=-uy, py=ux;
+    const head=svgEl("polygon",{class:"head",points:[hx,hy, ex+px*26-ux*10,ey+py*26-uy*10, ex-px*26-ux*10,ey-py*26-uy*10].join(" ")});
+    g.appendChild(line); g.appendChild(head);
+  } else if(it.type==="ring"){
+    const [x,y]=sqXY(it.sq); g.appendChild(svgEl("circle",{cx:x,cy:y,r:43,class:"ring"}));
+  } else if(it.type==="cross"){
+    const [x,y]=sqXY(it.sq); g.appendChild(svgEl("circle",{cx:x,cy:y,r:30,class:"xbg"}));
+    g.appendChild(svgEl("path",{d:`M${x-12} ${y-12}L${x+12} ${y+12}M${x+12} ${y-12}L${x-12} ${y+12}`,class:"x"}));
+  } else if(it.type==="block"){
+    const [x,y]=sqXY(it.sq); g.appendChild(svgEl("rect",{x:x-46,y:y-46,width:92,height:92,rx:10,class:"blk"}));
+  }
+  if(it.delay) g.style.animationDelay=it.delay+"ms", g.querySelectorAll("*").forEach(e=>e.style.animationDelay=it.delay+"ms");
+  ov.appendChild(g);
+}
+
+/* ---- coach message ---- */
+function coachSay(text,cls){ setToast(text,cls); const c=$("coach"); c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop"); }
+function isMatePuzzle(){ return cur.themes.some(t=>/^mate/.test(t)); }
+function coachIntro(){
+  const th=cur.themes, side=sideName(cur.solver); let t;
+  if(th.includes("mateIn1")) t=`${side} to move and mate in one. The winning move has to check the king and leave it nowhere to go, so start by listing every check.`;
+  else if(th.includes("mateIn2")) t=`${side} to move and mate in two. Play a forcing first move that limits the reply, then deliver mate. Checks and captures first.`;
+  else if(th.includes("mateIn3")||th.includes("mate")) t=`${side} to move and force mate. Look for checks that drive the king into a corner.`;
+  else t=`${side} to move. Find the strongest move: scan checks, then captures, then threats.`;
+  if(firstPuzzle) t+=" Drag a piece, or tap it and then tap a square.";
+  coachSay(t,"info");
+}
+
+/* squares attacked by `color` (pseudo-legal), ignoring the king of the other side */
+function attackersOf(sq,color,removeKingAt){
+  try{
+    const p=game.fen().split(" "); p[1]=color; p[2]="-"; p[3]="-";
+    const g=new Chess(); if(!g.load(p.join(" "))) return [];
+    if(removeKingAt) g.remove(removeKingAt);
+    g.put({type:"n",color:color==="w"?"b":"w"},sq);
+    return g.moves({legal:false,verbose:true}).filter(m=>m.to===sq).filter((m,i,a)=>a.findIndex(x=>x.from===m.from)===i).map(m=>({from:m.from,piece:m.piece}));
+  }catch(e){ return []; }
+}
+
+/* explain a wrong move; game is in the position AFTER the move */
+function explainWrong(mv){
+  const opp=sideName(game.turn());
+  if(game.in_stalemate&&game.in_stalemate()) return {text:`${mv.san} is stalemate, which is only a draw. You need a move that checks the king.`};
+  if(cur.themes.includes("mateIn1") && !game.in_check())
+    return {text:`${mv.san} doesn't give check. In a mate in one, the winning move always checks the king. Try again.`};
+  const replies=game.moves({verbose:true}); if(!replies.length) return {text:"Not the move. Try again."};
+  const pick=replies.find(r=>r.captured&&r.to===mv.to)||replies.find(r=>r.piece==="k")||replies.find(r=>r.captured)||replies[0];
+  let why;
+  if(pick.captured&&pick.to===mv.to) why=`and wins your ${PNAME[mv.piece]}`;
+  else if(pick.piece==="k" && game.in_check()) why=`and the king slips out of the check`;
+  else if(game.in_check()) why=`and the check is blocked`;
+  else if(pick.captured) why=`winning a ${PNAME[pick.captured]}`;
+  else why=`and the threat is gone`;
+  return {text:`After ${mv.san}, ${opp} answers ${pick.san} ${why}. Look for something more forcing.`, arrow:{from:pick.from,to:pick.to}};
+}
+
+/* explain the finished position */
+function coachSolved(clean,revealed){
+  const pre=revealed?"Here's the solution. ":clean?"":"Solved, with a slip. ";
+  if(!game.in_checkmate()){
+    const th=cur.themes.filter(t=>!/^(short|long|veryLong|one|middlegame|endgame|opening|crushing|advantage|master|mateIn\d)/.test(t)).slice(0,3);
+    coachSay(pre+(clean?"Clean solve. ":"")+(th.length?`The idea here: ${th.join(", ")}.`:"Nice work."),clean?"ok":"info"); return;
+  }
+  const loser=game.turn(), winner=loser==="w"?"b":"w", ks=kingSquare(loser);
+  const f=FILES.indexOf(ks[0]), r=+ks[1], blocked=[], covered={};
+  // the check itself
+  const checkers=attackersOf(ks,winner,null);
+  checkers.forEach(c=>addOverlay({type:"arrow",from:c.from,to:ks,kind:"good"}));
+  let d=350;
+  for(let df=-1;df<=1;df++) for(let dr=-1;dr<=1;dr++){
+    if(!df&&!dr) continue; const ff=f+df, rr=r+dr; if(ff<0||ff>7||rr<1||rr>8) continue;
+    const s=FILES[ff]+rr, pc=game.get(s);
+    if(pc&&pc.color===loser){ blocked.push(s); addOverlay({type:"block",sq:s,kind:"muted",delay:d}); }
+    else { const a=attackersOf(s,winner,ks); if(a.length){ const nm=PNAME[a[0].piece]; (covered[nm]=covered[nm]||[]).push(s); addOverlay({type:"cross",sq:s,kind:"bad",delay:d}); } }
+    d+=90;
+  }
+  const parts=Object.entries(covered).map(([nm,sqs])=>`your ${nm} covers ${sqs.join(", ")}`);
+  if(blocked.length) parts.push(`${blocked.join(", ")} ${blocked.length>1?"are":"is"} blocked by its own pieces`);
+  const chk=checkers.length>1?"Double check":`Your ${PNAME[checkers[0]?checkers[0].piece:"q"]} checks the king`;
+  coachSay(pre+`Checkmate. ${chk}, and it has no escape: `+(parts.length?parts.join("; ")+".":"every square is covered."),clean?"ok":"info");
+}
+
+/* progressive hint: 1) point at the piece  2) draw the move */
+function hint(){
+  if(!cur||busy||game.turn()!==cur.solver) return; const exp=cur.line[expIdx]; if(!exp) return;
+  const m=uciToMove(exp), pc=game.get(m.from); puzzleMistake=true; clearOverlay();
+  if(hintLevel===0){
+    selected=m.from; legalTo=game.moves({square:selected,verbose:true}).map(x=>x.to); render();
+    addOverlay({type:"ring",sq:m.from,kind:"hint"});
+    coachSay(`Look at your ${PNAME[pc.type]} on ${m.from}. Which of its moves is the most forcing?`,"info");
+    hintLevel=1; $("hintBtn").textContent="Show the move";
+  } else {
+    addOverlay({type:"arrow",from:m.from,to:m.to,kind:"hint"});
+    const g=new Chess(game.fen()); const r=g.move(m);
+    coachSay(`Play ${r?r.san:m.from+"-"+m.to}: ${PNAME[pc.type]} to ${m.to}.`+(r&&/[+#]/.test(r.san)?" It comes with check.":""),"info");
+    hintLevel=2; $("hintBtn").disabled=true;
+  }
+}
+function resetHint(){ hintLevel=0; const b=$("hintBtn"); b.textContent="Hint"; b.disabled=false; }
+
+/* ---- drag & drop + tap ---- */
+(function(){
+  const board=$("board"); let drag=null;
+  const sqAt=(x,y)=>{ const e=document.elementFromPoint(x,y); const s=e&&e.closest&&e.closest(".sq"); return s&&board.contains(s)?s.dataset.sq:null; };
+  board.addEventListener("pointerdown",e=>{
+    const s=e.target.closest(".sq"); if(!s) return; ac(); const name=s.dataset.sq;
+    if(busy||!cur||game.turn()!==cur.solver) return;
+    if(selected&&legalTo.includes(name)){ attempt(selected,name); return; }
+    const pc=game.get(name);
+    if(!pc||pc.color!==cur.solver){ selected=null; legalTo=[]; render(); return; }
+    selected=name; legalTo=game.moves({square:name,verbose:true}).map(m=>m.to); render();
+    const r=sqEl(name).getBoundingClientRect();
+    const gh=document.createElement("div"); gh.className="dragpc"; gh.style.width=r.width+"px"; gh.style.height=r.height+"px";
+    gh.innerHTML=`<span class="pc ${pc.color}" data-t="${pc.type}"></span>`; document.body.appendChild(gh);
+    drag={from:name,gh,w:r.width,moved:false,x0:e.clientX,y0:e.clientY};
+    const mv=(x,y)=>{ gh.style.transform=`translate(${x-r.width/2}px,${y-r.height/2}px)`; };
+    mv(e.clientX,e.clientY); drag.mv=mv;
+    try{ board.setPointerCapture(e.pointerId); }catch(_){}
+    e.preventDefault();
+  });
+  board.addEventListener("pointermove",e=>{
+    if(!drag) return; if(!drag.moved&&Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)>4){ drag.moved=true; drag.gh.classList.add("on"); const o=sqEl(drag.from); if(o) o.classList.add("lift"); }
+    drag.mv(e.clientX,e.clientY);
+    board.querySelectorAll(".sq.over").forEach(x=>x.classList.remove("over"));
+    const t=sqAt(e.clientX,e.clientY); if(t&&legalTo.includes(t)) sqEl(t).classList.add("over");
+  });
+  const end=e=>{
+    if(!drag) return; const d=drag; drag=null; d.gh.remove();
+    if(!d.moved){ return; }
+    const t=sqAt(e.clientX,e.clientY);
+    if(t&&t!==d.from&&legalTo.includes(t)){ noSlide=true; attempt(d.from,t); noSlide=false; }
+    else render();
+  };
+  board.addEventListener("pointerup",end); board.addEventListener("pointercancel",end);
+})();
+
+/* ---- how to play ---- */
+function openHowto(){ $("howto").classList.add("on"); $("howtoGo").focus(); }
+function closeHowto(){ $("howto").classList.remove("on"); try{localStorage.setItem("cbHowto","1");}catch(e){} }
+$("howtoBtn").onclick=openHowto; $("howtoGo").onclick=closeHowto;
+$("howto").addEventListener("click",e=>{ if(e.target.id==="howto") closeHowto(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&$("howto").classList.contains("on")) closeHowto(); });
+try{ if(!localStorage.getItem("cbHowto")) setTimeout(openHowto,350); }catch(e){}
+
+function resetHintKeep(){ /* keep hint level after a wrong move */ }
+
 /* ---------- controls ---------- */
 $("nextBtn").onclick=()=>{ ac(); nextPuzzle(); };
 $("hintBtn").onclick=hint; $("solveBtn").onclick=showSolution;
-$("flipBtn").onclick=()=>{ orient=orient==="w"?"b":"w"; render(); };
+$("flipBtn").onclick=()=>{ orient=orient==="w"?"b":"w"; render(); redrawOverlay(); };
 $("band").oninput=()=>$("bandOut").textContent="±"+$("band").value;
 $("rMin").oninput=$("rMax").oninput=()=>{ const lo=Math.min(+$("rMin").value,+$("rMax").value),hi=Math.max(+$("rMin").value,+$("rMax").value); $("rangeOut").textContent=lo+"–"+hi; };
 $("nPuz").oninput=()=>$("nOut").textContent=$("nPuz").value;
