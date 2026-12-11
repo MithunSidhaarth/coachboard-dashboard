@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoachBoard — chess lesson-planning dashboard</title>
+<style>
+  :root{
+    --paper:#F4EFE4; --card:#FBF8F0; --ink:#1A1813; --ink-soft:#4A463C;
+    --line:#D8CFBC; --line-strong:#C3B79C;
+    --brass:#9A6B1F; --brass-soft:#C9A24B;
+    --sage:#4C6450; --sage-soft:#7E9A80; --teal:#315F5B;
+    --board-l:#E8DCC2; --board-d:#6C7E63; --flag:#8A5A00; --flag-bg:#F7ECCE;
+    --ok:#3C6E4B; --warn:#9A6B1F;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--paper); color:var(--ink);
+    font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 26px 72px}
+  h1,h2,h3,.serif{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif}
+  .tnum{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+
+  /* Masthead */
+  .mast{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;
+    border-bottom:2px solid var(--ink);padding-bottom:14px}
+  .brandrow{display:flex;align-items:center;gap:14px}
+  .knight{width:42px;height:42px;flex:0 0 auto}
+  .brand h1{font-size:30px;margin:0;letter-spacing:.2px}
+  .brand .sub{color:var(--ink-soft);font-size:13px;margin-top:2px;max-width:52ch}
+  .mast .meta{text-align:right;color:var(--ink-soft);font-size:11.5px;line-height:1.7;text-transform:uppercase;letter-spacing:.09em}
+
+  /* Demo banner */
+  .demo{display:flex;gap:12px;align-items:flex-start;background:var(--flag-bg);
+    border:1px solid var(--brass-soft);border-left:4px solid var(--flag);
+    padding:11px 14px;margin:16px 0 20px;border-radius:3px;font-size:12.5px;color:#5f4410}
+  .demo b{color:#4a3407}
+  .demo .load{margin-left:auto;flex:0 0 auto}
+  .btn{font:inherit;font-size:12.5px;cursor:pointer;border:1px solid var(--line-strong);
+    background:var(--card);color:var(--ink);padding:7px 12px;border-radius:3px}
+  .btn:hover{border-color:var(--ink);background:#fff}
+  .btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .btn.primary:hover{background:#000}
+
+  /* Layout */
+  .grid{display:grid;grid-template-columns:268px 1fr;gap:22px;margin-top:4px}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:16px 16px 18px}
+  .panel h3{margin:0 0 12px;font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-soft);
+    border-bottom:1px solid var(--line);padding-bottom:8px}
+  .ctl{margin:14px 0}
+  .ctl:first-of-type{margin-top:0}
+  .ctl label{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--ink-soft);margin-bottom:6px}
+  .ctl label b{color:var(--ink);font-size:14px}
+  input[type=range]{width:100%;accent-color:var(--sage);margin:2px 0}
+  .themes{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{font-size:12px;border:1px solid var(--line-strong);background:#fff;color:var(--ink-soft);
+    padding:4px 9px;border-radius:999px;cursor:pointer;user-select:none}
+  .chip[aria-pressed="true"]{background:var(--sage);border-color:var(--sage);color:#fff}
+  .hint{font-size:11.5px;color:var(--ink-soft);margin-top:8px;line-height:1.45}
+
+  /* KPI row */
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--sage);border-radius:4px;padding:13px 15px}
+  .kpi .v{font-size:27px;font-family:inherit;font-weight:600;letter-spacing:.3px}
+  .kpi.alt{border-top-color:var(--brass)}
+  .kpi .k{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--ink-soft);margin-bottom:3px}
+  .kpi .n{font-size:11px;color:var(--ink-soft);margin-top:3px}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:16px 18px;margin-bottom:18px}
+  .card h2{font-size:17px;margin:0 0 3px}
+  .card .cap{color:var(--ink-soft);font-size:12px;margin:0 0 12px}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--ink-soft);margin-top:4px}
+  .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
+
+  /* drill set */
+  .cols{display:grid;grid-template-columns:1fr 300px;gap:18px}
+  @media(max-width:720px){.cols{grid-template-columns:1fr}}
+  table{border-collapse:collapse;width:100%;font-size:13px}
+  th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line)}
+  th{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-soft);font-weight:600}
+  tbody tr{cursor:pointer}
+  tbody tr:hover{background:#fff}
+  tbody tr.sel{background:#F0E8D4}
+  td.r{text-align:right;font-variant-numeric:tabular-nums}
+  .tag{display:inline-block;font-size:10.5px;background:#EEE6D4;color:#5c5340;border-radius:3px;padding:1px 6px;margin:1px 3px 1px 0}
+  .board{width:100%;aspect-ratio:1;border:1px solid var(--line-strong);border-radius:3px;display:block}
+  .bmeta{font-size:12px;color:var(--ink-soft);margin-top:8px}
+  .bmeta b{color:var(--ink)}
+  .qbadge{font-size:11px;padding:2px 7px;border-radius:999px;border:1px solid}
+  .q-pass{color:var(--ok);border-color:#aacdae;background:#eef6ef}
+  .q-fail{color:#8a3b2f;border-color:#dcb3ab;background:#faeeeb}
+
+  .dq{font-size:11.5px;color:var(--ink-soft);margin-top:10px}
+  .foot{margin-top:26px;border-top:1px solid var(--line);padding-top:14px;font-size:11.5px;color:var(--ink-soft);line-height:1.6}
+  .foot a{color:var(--brass)}
+
+  .sheetbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+  .nameinput{font:inherit;font-size:13px;border:1px solid var(--line-strong);border-radius:3px;padding:6px 9px;background:#fff;width:160px}
+
+  /* presets */
+  .presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+  .preset{font-size:11.5px;border:1px solid var(--line-strong);background:#fff;color:var(--ink-soft);
+    padding:5px 9px;border-radius:3px;cursor:pointer}
+  .preset:hover{border-color:var(--sage);color:var(--sage)}
+
+  /* tooltip */
+  .tip{position:fixed;pointer-events:none;z-index:50;background:var(--ink);color:#F4EFE4;
+    font-size:11.5px;line-height:1.45;padding:7px 9px;border-radius:4px;max-width:220px;
+    box-shadow:0 4px 14px rgba(0,0,0,.22);opacity:0;transition:opacity .08s;transform:translate(-50%,-115%)}
+  .tip.on{opacity:1}
+  .tip b{color:#F3D79A}
+  #boxplot text.lab{cursor:pointer}
+  #boxplot text.lab:hover{fill:var(--sage) !important}
+
+  /* print */
+  #sheet{display:none}
+  @media print{
+    body{background:#fff}
+    .noprint{display:none !important}
+    #sheet{display:block}
+    .wrap{padding:0}
+  }
+  #sheet{font-size:13px;color:#000}
+  #sheet h2{font-family:"Iowan Old Style",Georgia,serif;margin:0 0 2px}
+  #sheet .sh-meta{color:#333;font-size:12px;margin-bottom:14px;border-bottom:1px solid #999;padding-bottom:10px}
+  #sheet table{font-size:12.5px}
+  #sheet .sh-foot{margin-top:16px;font-size:10.5px;color:#444}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== Masthead ===== -->
+  <header class="mast noprint">
+    <div class="brandrow">
+      <svg class="knight" viewBox="0 0 48 48" aria-hidden="true">
+        <rect width="48" height="48" rx="7" fill="#1A1813"/>
+        <path transform="translate(9,8) scale(0.92)" fill="#F4EFE4"
+          d="M11 2c-1 3-5 4-7 9-1 2-2 5 0 7l3-2c-1 3-3 4-3 8 0 2 1 3 1 5h18c1-5 2-9 1-14C23 16 20 9 16 5c0-1 1-2 0-3-1 0-2 1-3 1 0-1 0-2-2-1zM9 12a1.2 1.2 0 1 1 0 .01z"/>
+        <rect x="14" y="40" width="22" height="3" rx="1.2" transform="translate(-1,-4)" fill="#F4EFE4"/>
+      </svg>
+      <div class="brand">
+        <h1>CoachBoard</h1>
+        <div class="sub">Evidence-based chess lesson planning on the open Lichess puzzle corpus. Pick a student's rating and weakness; get a quality-filtered drill set.</div>
+      </div>
+    </div>
+    <div class="meta">
+      DAV Lab AAT · Prototype<br>Mithun &amp; Haripriya<br>v0 · demo build
+    </div>
+  </header>
+
+  <!-- ===== Honest demo banner ===== -->
+  <div class="demo noprint">
+    <div>
+      <b>Demonstration build.</b> Running on a <b>synthetic 2,000-puzzle sample</b> generated to mimic the real Lichess
+      schema and plausible difficulty distributions. It is <b>not</b> real Lichess data, and nothing here is a finding.
+      The analytics logic is real — load the actual <code>lichess_db_puzzle.csv</code> and every view recomputes on it.
+    </div>
+    <div class="load">
+      <input id="file" type="file" accept=".csv,.tsv,text/csv" style="display:none">
+      <button class="btn primary" id="loadBtn">Load real CSV</button>
+    </div>
+  </div>
+
+  <!-- ===== KPIs ===== -->
+  <div class="kpis noprint">
+    <div class="kpi"><div class="k">Quality puzzles available</div><div class="v tnum" id="kpiCount">—</div><div class="n" id="kpiCountN">for current band &amp; themes</div></div>
+    <div class="kpi alt"><div class="k">Median difficulty gap</div><div class="v tnum" id="kpiGap">—</div><div class="n">|theme median − student rating|, lower is better</div></div>
+    <div class="kpi"><div class="k">Suggested tier</div><div class="v" id="kpiTier">—</div><div class="n" id="kpiTierN">vs selected themes</div></div>
+  </div>
+
+  <div class="grid">
+    <!-- ===== Controls ===== -->
+    <aside class="panel noprint">
+      <h3>Student &amp; filters</h3>
+      <div class="ctl">
+        <label>Student rating <b class="tnum" id="ratingOut">1200</b></label>
+        <input type="range" id="rating" min="500" max="2400" step="25" value="1200">
+        <div class="presets" id="presets">
+          <button class="preset" data-r="800" data-t="hangingPiece,fork">Beginner · 800</button>
+          <button class="preset" data-r="1500" data-t="pin,skewer,fork">Club · 1500</button>
+          <button class="preset" data-r="2000" data-t="sacrifice,deflection">Advanced · 2000</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <label>Weakness themes</label>
+        <div class="themes" id="themeChips"></div>
+        <div class="hint">Click to toggle. Charts use all themes; the drill set uses the selected ones (or all if none).</div>
+      </div>
+      <h3 style="margin-top:20px">Quality gate</h3>
+      <div class="ctl">
+        <label>Min Popularity <b class="tnum" id="popOut">90</b></label>
+        <input type="range" id="pop" min="0" max="100" step="5" value="90">
+      </div>
+      <div class="ctl">
+        <label>Min NbPlays <b class="tnum" id="playsOut">50</b></label>
+        <input type="range" id="plays" min="0" max="500" step="10" value="50">
+      </div>
+      <div class="ctl">
+        <label>Max RatingDeviation <b class="tnum" id="rdOut">80</b></label>
+        <input type="range" id="rd" min="30" max="160" step="5" value="80">
+      </div>
+      <div class="ctl">
+        <label>Rating window ± <b class="tnum" id="bandOut">150</b></label>
+        <input type="range" id="band" min="50" max="400" step="25" value="150">
+      </div>
+      <div class="dq" id="dq">—</div>
+    </aside>
+
+    <!-- ===== Main views ===== -->
+    <main>
+      <!-- O1 theme difficulty -->
+      <section class="card noprint">
+        <h2>Theme-difficulty map</h2>
+        <p class="cap">Median &amp; interquartile range of puzzle rating for each theme (quality-filtered). The vertical line is the student's rating — themes whose box straddles it are rating-appropriate.</p>
+        <svg id="boxplot" width="100%" preserveAspectRatio="xMinYMin meet"></svg>
+      </section>
+
+      <!-- O2 drill set -->
+      <section class="card noprint">
+        <h2>Drill-set builder</h2>
+        <p class="cap">Quality puzzles within the rating window for the selected themes, nearest the student's rating first. Click a row to preview the position.</p>
+        <div class="cols">
+          <div>
+            <table>
+              <thead><tr><th>Puzzle</th><th>Themes</th><th class="r">Rating</th><th class="r">Pop</th><th class="r">Plays</th></tr></thead>
+              <tbody id="drillBody"></tbody>
+            </table>
+          </div>
+          <div>
+            <svg id="board" class="board" viewBox="0 0 80 80" aria-label="position preview"></svg>
+            <div class="bmeta" id="boardMeta">Select a puzzle to preview.</div>
+            <div class="sheetbtns">
+              <input class="nameinput" id="studentName" placeholder="Student name">
+              <button class="btn" id="printBtn">Print / export sheet</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- scatter -->
+      <section class="card noprint">
+        <h2>Rating × popularity</h2>
+        <p class="cap">Every puzzle in the current theme set; bubble size = number of plays. Filled marks pass the quality gate, hollow fail it — you can see how much the gate removes.</p>
+        <svg id="scatter" width="100%" preserveAspectRatio="xMinYMin meet"></svg>
+        <div class="legend">
+          <span><span class="sw" style="background:var(--sage)"></span>passes quality gate</span>
+          <span><span class="sw" style="background:#fff;border:1px solid var(--line-strong)"></span>filtered out</span>
+          <span><span class="sw" style="background:var(--brass)"></span>student rating</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="foot noprint">
+    <b>Winner topic — CoachBoard.</b> Dataset: Lichess puzzle database, CC0 (<a href="https://database.lichess.org/">database.lichess.org</a>),
+    6,217,718 puzzles. This prototype demonstrates the interface and the analytics logic on synthetic data; load the real file to produce actual results.
+    Expected patterns (e.g. themes separating into difficulty tiers) are <b>hypotheses to test</b>, not findings. Built for the DAV Lab AAT — not valid for credit until the team confirms late submission and the topic change with their teacher.
+  </div>
+
+  <div id="tip" class="tip"></div>
+
+  <!-- ===== Printable sheet ===== -->
+  <div id="sheet">
+    <h2>CoachBoard — weekly assignment sheet</h2>
+    <div class="sh-meta" id="shMeta"></div>
+    <table>
+      <thead><tr><th>#</th><th>Puzzle ID</th><th>Themes</th><th style="text-align:right">Rating</th></tr></thead>
+      <tbody id="shBody"></tbody>
+    </table>
+    <div class="sh-foot" id="shFoot"></div>
+  </div>
+
+</div>
+
+<script>
+"use strict";
+/* ---------- seeded PRNG (deterministic synthetic data) ---------- */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const rnd=mulberry32(20261211);
+function gauss(){let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+
+/* theme → plausible difficulty centre (Elo). Synthetic, chess-plausible ordering. */
+const THEMES=[
+  ["mateIn1",700,120],["hangingPiece",900,150],["fork",1150,170],["pin",1260,170],
+  ["mateIn2",1320,160],["skewer",1450,170],["discoveredAttack",1520,180],["doubleCheck",1620,180],
+  ["deflection",1700,190],["mateIn3",1780,190],["sacrifice",1860,210],["attraction",1920,210],
+  ["interference",2080,220],["quietMove",2120,230],["zugzwang",2180,230]
+];
+const THEME_NAMES=THEMES.map(t=>t[0]);
+/* a few REAL, legal FEN positions, used only as illustrative board previews */
+const FENS=[
+  "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 0 3",
+  "rnbqkb1r/pp2pppp/3p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R b KQkq - 0 5",
+  "r2q1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2PP1N2/PP3PPP/RNBQ1RK1 w - - 0 7",
+  "r1bq1rk1/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQ1RK1 w - - 0 6",
+  "8/5pk1/6p1/7p/8/6P1/5P1P/6K1 w - - 0 40",
+  "2r3k1/5ppp/8/8/8/8/5PPP/2R3K1 w - - 0 30",
+  "rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+  "r1b1k2r/ppppqppp/2n2n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 b kq - 0 6"
+];
+
+function genSynthetic(n){
+  const rows=[];
+  for(let i=0;i<n;i++){
+    const k=1+Math.floor(Math.pow(rnd(),1.7)*3.5); // 1..4 themes, skew low
+    const idx=new Set(); while(idx.size<k) idx.add(Math.floor(rnd()*THEMES.length));
+    const ids=[...idx];
+    // rating blends the themes' centres
+    let c=0,s=0; ids.forEach(j=>{c+=THEMES[j][1];s+=THEMES[j][2];}); c/=ids.length; s/=ids.length;
+    let rating=Math.round(c+gauss()*s);
+    rating=Math.max(399,Math.min(3320,rating));
+    // popularity skewed high (−100..100 on Lichess; demo uses 0..100)
+    let pop=Math.round(100-Math.pow(rnd(),2.2)*70); pop=Math.max(0,Math.min(100,pop));
+    // nbplays lognormal-ish
+    const plays=Math.max(1,Math.round(Math.exp(2+rnd()*7)));
+    let rd=Math.round(45+Math.pow(rnd(),2)*140); // mostly low, long tail
+    const themes=ids.map(j=>THEMES[j][0]).join(" ");
+    rows.push({
+      PuzzleId:(100000+i).toString(36).toUpperCase().slice(-5),
+      Rating:rating, RatingDeviation:rd, Popularity:pop, NbPlays:plays,
+      Themes:themes, FEN:FENS[i%FENS.length]
+    });
+  }
+  return rows;
+}
+
+/* ---------- CSV parse for real file ---------- */
+function parseCSV(text){
+  const lines=text.replace(/\r/g,"").split("\n").filter(l=>l.length);
+  if(!lines.length) return [];
+  const head=lines[0].split(",").map(h=>h.trim());
+  const col=name=>head.indexOf(name);
+  const ci={PuzzleId:col("PuzzleId"),Rating:col("Rating"),RatingDeviation:col("RatingDeviation"),
+    Popularity:col("Popularity"),NbPlays:col("NbPlays"),Themes:col("Themes"),FEN:col("FEN")};
+  const out=[];
+  for(let i=1;i<lines.length;i++){
+    const c=lines[i].split(",");
+    if(ci.Rating<0||!c[ci.Rating]) continue;
+    out.push({
+      PuzzleId:ci.PuzzleId>=0?c[ci.PuzzleId]:String(i),
+      Rating:+c[ci.Rating], RatingDeviation:ci.RatingDeviation>=0?+c[ci.RatingDeviation]:60,
+      Popularity:ci.Popularity>=0?+c[ci.Popularity]:100, NbPlays:ci.NbPlays>=0?+c[ci.NbPlays]:100,
+      Themes:ci.Themes>=0?(c[ci.Themes]||""):"", FEN:ci.FEN>=0?c[ci.FEN]:FENS[i%FENS.length]
+    });
+  }
+  return out;
+}
+
+/* ---------- state ---------- */
+let DATA=genSynthetic(2000);
+let IS_REAL=false;
+let selected=new Set();
+let currentDrill=[];
+let selPuzzle=null;
+
+const el=id=>document.getElementById(id);
+const state=()=>({rating:+el("rating").value,pop:+el("pop").value,plays:+el("plays").value,
+  rd:+el("rd").value,band:+el("band").value});
+
+/* tooltip */
+const tip=el("tip");
+function showTip(cx,cy,html){tip.innerHTML=html;tip.style.left=cx+"px";tip.style.top=cy+"px";tip.classList.add("on");}
+function hideTip(){tip.classList.remove("on");}
+
+function passes(p,s){return p.Popularity>=s.pop && p.NbPlays>=s.plays && p.RatingDeviation<s.rd;}
+function quantile(arr,q){if(!arr.length)return NaN;const a=[...arr].sort((x,y)=>x-y);
+  const pos=(a.length-1)*q,b=Math.floor(pos),r=pos-b;return a[b+1]!==undefined?a[b]+r*(a[b+1]-a[b]):a[b];}
+
+/* list of themes actually present (so real files with more themes still work) */
+function presentThemes(){
+  const set=new Map();
+  for(const p of DATA){ for(const t of p.Themes.split(" ")){ if(!t)continue; set.set(t,(set.get(t)||0)+1);} }
+  // keep themes with enough support, ordered by our canonical difficulty then by count
+  const known=THEME_NAMES.filter(t=>set.has(t));
+  const extra=[...set.keys()].filter(t=>!THEME_NAMES.includes(t)).sort((a,b)=>set.get(b)-set.get(a)).slice(0,6);
+  return [...known,...extra].filter(t=>set.get(t)>=8);
+}
+
+/* ---------- rendering ---------- */
+function buildChips(){
+  const box=el("themeChips"); box.innerHTML="";
+  presentThemes().forEach(t=>{
+    const b=document.createElement("button");
+    b.className="chip"; b.textContent=t; b.setAttribute("aria-pressed","false");
+    b.onclick=()=>{ if(selected.has(t)){selected.delete(t);b.setAttribute("aria-pressed","false");}
+      else{selected.add(t);b.setAttribute("aria-pressed","true");} render(); };
+    box.appendChild(b);
+  });
+}
+
+function themeStats(s){
+  const rows=[];
+  for(const t of presentThemes()){
+    const r=DATA.filter(p=>passes(p,s)&&p.Themes.split(" ").includes(t)).map(p=>p.Rating);
+    if(r.length<5) continue;
+    rows.push({theme:t,n:r.length,q1:quantile(r,.25),med:quantile(r,.5),q3:quantile(r,.75),
+      lo:quantile(r,.05),hi:quantile(r,.95)});
+  }
+  rows.sort((a,b)=>a.med-b.med);
+  return rows;
+}
+
+function drawBox(){
+  const s=state(), rows=themeStats(s);
+  const W=760,rowH=26,padT=22,padB=34,padL=132,padR=20;
+  const H=padT+padB+rows.length*rowH;
+  const svg=el("boxplot"); svg.setAttribute("viewBox",`0 0 ${W} ${H}`); svg.style.height=H+"px"; svg.innerHTML="";
+  const xmin=400,xmax=2600, x=v=>padL+(Math.max(xmin,Math.min(xmax,v))-xmin)/(xmax-xmin)*(W-padL-padR);
+  const NS="http://www.w3.org/2000/svg";
+  const mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;};
+  // axis ticks
+  for(let v=500;v<=2500;v+=500){
+    svg.appendChild(mk("line",{x1:x(v),y1:padT-6,x2:x(v),y2:H-padB,stroke:"#E2D9C6"}));
+    const tx=mk("text",{x:x(v),y:H-padB+16,"text-anchor":"middle","font-size":10,fill:"#8a8370"});tx.textContent=v;svg.appendChild(tx);
+  }
+  // student rating line
+  const sr=state().rating;
+  svg.appendChild(mk("line",{x1:x(sr),y1:padT-10,x2:x(sr),y2:H-padB,stroke:"#9A6B1F","stroke-width":1.5,"stroke-dasharray":"3 3"}));
+  const sl=mk("text",{x:x(sr),y:padT-14,"text-anchor":"middle","font-size":10,fill:"#9A6B1F","font-weight":600});sl.textContent="student "+sr;svg.appendChild(sl);
+  rows.forEach((r,i)=>{
+    const cy=padT+i*rowH+rowH/2;
+    const appro=sr>=r.q1&&sr<=r.q3;
+    const isSel=selected.has(r.theme);
+    const col=appro?"#3C6E4B":"#51493a";
+    // label (clickable → toggle theme)
+    const lab=mk("text",{x:padL-10,y:cy+3.5,"text-anchor":"end","font-size":11.5,class:"lab",
+      fill:appro?"#3C6E4B":"#1A1813","font-weight":(appro||isSel)?600:400});
+    lab.textContent=(isSel?"● ":"")+r.theme;
+    lab.addEventListener("click",()=>toggleTheme(r.theme));
+    svg.appendChild(lab);
+    // whisker
+    svg.appendChild(mk("line",{x1:x(r.lo),y1:cy,x2:x(r.hi),y2:cy,stroke:"#B9AE97"}));
+    svg.appendChild(mk("line",{x1:x(r.lo),y1:cy-4,x2:x(r.lo),y2:cy+4,stroke:"#B9AE97"}));
+    svg.appendChild(mk("line",{x1:x(r.hi),y1:cy-4,x2:x(r.hi),y2:cy+4,stroke:"#B9AE97"}));
+    // box
+    svg.appendChild(mk("rect",{x:x(r.q1),y:cy-7,width:Math.max(1,x(r.q3)-x(r.q1)),height:14,rx:2,
+      fill:appro?"rgba(76,100,80,.22)":"rgba(81,73,58,.14)",stroke:col,"stroke-width":isSel?1.8:1}));
+    // median
+    svg.appendChild(mk("line",{x1:x(r.med),y1:cy-7,x2:x(r.med),y2:cy+7,stroke:col,"stroke-width":2}));
+    const nn=mk("text",{x:x(r.hi)+6,y:cy+3.5,"font-size":9.5,fill:"#a59c86"});nn.textContent="n="+r.n;svg.appendChild(nn);
+    // hover hit-area
+    const hit=mk("rect",{x:padL,y:cy-rowH/2,width:W-padL-padR,height:rowH,fill:"transparent",style:"cursor:pointer"});
+    hit.addEventListener("mousemove",e=>showTip(e.clientX,e.clientY,
+      `<b>${r.theme}</b><br>median ${Math.round(r.med)} · IQR ${Math.round(r.q1)}–${Math.round(r.q3)}<br>n=${r.n} · ${appro?"rating-appropriate":"off-band"}<br><span style="opacity:.75">click to focus drill set</span>`));
+    hit.addEventListener("mouseleave",hideTip);
+    hit.addEventListener("click",()=>toggleTheme(r.theme));
+    svg.appendChild(hit);
+  });
+}
+function toggleTheme(t){ if(selected.has(t))selected.delete(t); else selected.add(t);
+  // keep chips in sync
+  [...el("themeChips").children].forEach(b=>b.setAttribute("aria-pressed",selected.has(b.textContent)?"true":"false"));
+  hideTip(); render(); }
+
+function drawScatter(){
+  const s=state();
+  const themeSet=selected.size?selected:new Set(presentThemes());
+  const pts=DATA.filter(p=>p.Themes.split(" ").some(t=>themeSet.has(t)));
+  const W=760,H=300,padL=44,padR=16,padT=14,padB=36;
+  const svg=el("scatter"); svg.setAttribute("viewBox",`0 0 ${W} ${H}`); svg.style.height=H+"px"; svg.innerHTML="";
+  const NS="http://www.w3.org/2000/svg";
+  const mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;};
+  const xmin=400,xmax=2800,x=v=>padL+(Math.max(xmin,Math.min(xmax,v))-xmin)/(xmax-xmin)*(W-padL-padR);
+  const y=v=>padT+(100-Math.max(0,Math.min(100,v)))/100*(H-padT-padB);
+  // grid + axes
+  for(let v=0;v<=100;v+=25){svg.appendChild(mk("line",{x1:padL,y1:y(v),x2:W-padR,y2:y(v),stroke:"#ECE4D2"}));
+    const t=mk("text",{x:padL-8,y:y(v)+3,"text-anchor":"end","font-size":10,fill:"#8a8370"});t.textContent=v;svg.appendChild(t);}
+  for(let v=500;v<=2500;v+=500){const t=mk("text",{x:x(v),y:H-padB+16,"text-anchor":"middle","font-size":10,fill:"#8a8370"});t.textContent=v;svg.appendChild(t);}
+  const ax=mk("text",{x:(padL+W-padR)/2,y:H-6,"text-anchor":"middle","font-size":10.5,fill:"#6a6352"});ax.textContent="puzzle rating";svg.appendChild(ax);
+  const ay=mk("text",{x:13,y:(padT+H-padB)/2,"text-anchor":"middle","font-size":10.5,fill:"#6a6352",transform:`rotate(-90 13 ${(padT+H-padB)/2})`});ay.textContent="popularity";svg.appendChild(ay);
+  // sample to keep it light
+  const step=Math.max(1,Math.floor(pts.length/900));
+  const drawn=[];
+  for(let i=0;i<pts.length;i+=step){
+    const p=pts[i],ok=passes(p,s);
+    const r=2+Math.min(7,Math.log10(p.NbPlays+1)*1.6);
+    const cx=x(p.Rating),cy=y(p.Popularity);
+    svg.appendChild(mk("circle",{cx,cy,r:r,
+      fill:ok?"rgba(76,100,80,.55)":"none",stroke:ok?"#3C6E4B":"#C3B79C","stroke-width":ok?0:1}));
+    drawn.push({cx,cy,p,ok});
+  }
+  const sr=s.rating;
+  svg.appendChild(mk("line",{x1:x(sr),y1:padT,x2:x(sr),y2:H-padB,stroke:"#9A6B1F","stroke-dasharray":"3 3"}));
+  // nearest-point hover (screen-space via bounding rect scale)
+  svg.onmousemove=e=>{
+    const rect=svg.getBoundingClientRect(), sx=W/rect.width, sy=H/rect.height;
+    const mx=(e.clientX-rect.left)*sx, my=(e.clientY-rect.top)*sy;
+    let best=null,bd=1e9;
+    for(const d of drawn){const dd=(d.cx-mx)**2+(d.cy-my)**2; if(dd<bd){bd=dd;best=d;}}
+    if(best&&bd<120){const p=best.p;
+      showTip(e.clientX,e.clientY,`<b>${p.PuzzleId}</b> · ${best.ok?"passes gate":"filtered out"}<br>rating ${p.Rating} · pop ${p.Popularity} · ${p.NbPlays.toLocaleString()} plays<br>RD ${p.RatingDeviation}<br><span style="opacity:.8">${p.Themes}</span>`);}
+    else hideTip();
+  };
+  svg.onmouseleave=hideTip;
+}
+
+function board(fen){
+  const svg=el("board"); svg.innerHTML="";
+  const NS="http://www.w3.org/2000/svg";
+  const mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;};
+  const glyph={p:"♟",n:"♞",b:"♝",r:"♜",q:"♛",k:"♚",P:"♙",N:"♘",B:"♗",R:"♖",Q:"♕",K:"♔"};
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+    svg.appendChild(mk("rect",{x:c*10,y:r*10,width:10,height:10,fill:(r+c)%2?"#6C7E63":"#E8DCC2"}));
+  }
+  if(fen){
+    const rows=fen.split(" ")[0].split("/");
+    rows.forEach((row,r)=>{let c=0;for(const ch of row){ if(/\d/.test(ch)){c+=+ch;}else{
+      const g=glyph[ch]; const isW=ch===ch.toUpperCase();
+      const t=mk("text",{x:c*10+5,y:r*10+7.6,"text-anchor":"middle","font-size":8.2,
+        fill:isW?"#fbf8f0":"#15130f",stroke:isW?"#15130f":"none","stroke-width":isW?.25:0});
+      t.textContent=g; svg.appendChild(t); c++; }}});
+  }
+}
+
+function render(){
+  const s=state();
+  el("ratingOut").textContent=s.rating; el("popOut").textContent=s.pop;
+  el("playsOut").textContent=s.plays; el("rdOut").textContent=s.rd; el("bandOut").textContent=s.band;
+
+  // data-quality strip
+  const kept=DATA.filter(p=>passes(p,s)).length;
+  el("dq").textContent=`Rows in: ${DATA.length.toLocaleString()} → after quality gate: ${kept.toLocaleString()} (${Math.round(kept/DATA.length*100)}%).`+
+    (IS_REAL?"  Source: uploaded CSV.":"  Source: synthetic sample.");
+
+  drawBox(); drawScatter();
+
+  // drill set
+  const themeSet=selected.size?selected:new Set(presentThemes());
+  currentDrill=DATA.filter(p=>passes(p,s)&&Math.abs(p.Rating-s.rating)<=s.band&&p.Themes.split(" ").some(t=>themeSet.has(t)))
+    .sort((a,b)=>Math.abs(a.Rating-s.rating)-Math.abs(b.Rating-s.rating)).slice(0,14);
+  const tb=el("drillBody"); tb.innerHTML="";
+  currentDrill.forEach((p,i)=>{
+    const tr=document.createElement("tr");
+    tr.innerHTML=`<td><span class="qbadge q-pass">${p.PuzzleId}</span></td>`+
+      `<td>${p.Themes.split(" ").slice(0,3).map(t=>`<span class="tag">${t}</span>`).join("")}</td>`+
+      `<td class="r tnum">${p.Rating}</td><td class="r tnum">${p.Popularity}</td><td class="r tnum">${p.NbPlays.toLocaleString()}</td>`;
+    tr.onclick=()=>{selPuzzle=p;board(p.FEN);
+      el("boardMeta").innerHTML=`<b>${p.PuzzleId}</b> · rating ${p.Rating} · RD ${p.RatingDeviation} · pop ${p.Popularity} · ${p.NbPlays.toLocaleString()} plays<br>${p.Themes}`;
+      [...tb.children].forEach(x=>x.classList.remove("sel")); tr.classList.add("sel");};
+    tb.appendChild(tr);
+  });
+  if(currentDrill.length){ if(!selPuzzle||!currentDrill.includes(selPuzzle)){tb.firstChild.onclick();} }
+  else { el("boardMeta").textContent="No puzzles match — widen the rating window or relax the quality gate."; board(null); }
+
+  // KPIs
+  el("kpiCount").textContent=currentDrill.length? DATA.filter(p=>passes(p,s)&&Math.abs(p.Rating-s.rating)<=s.band&&p.Themes.split(" ").some(t=>themeSet.has(t))).length : 0;
+  el("kpiCountN").textContent=`±${s.band} around ${s.rating}`;
+  const stats=themeStats(s).filter(r=>themeSet.has(r.theme));
+  if(stats.length){
+    const gaps=stats.map(r=>Math.abs(r.med-s.rating)); const medGap=Math.round(quantile(gaps,.5));
+    el("kpiGap").textContent=medGap;
+    const med=quantile(stats.map(r=>r.med),.5);
+    el("kpiTier").textContent= med<1100?"Beginner": med<1700?"Intermediate":"Advanced";
+    el("kpiTierN").textContent=`median theme rating ≈ ${Math.round(med)}`;
+  } else { el("kpiGap").textContent="—"; el("kpiTier").textContent="—"; }
+}
+
+/* ---------- print sheet ---------- */
+el("printBtn").onclick=()=>{
+  const s=state(); const name=el("studentName").value.trim()||"(student)";
+  const themeSet=selected.size?[...selected].join(", "):"all themes";
+  el("shMeta").innerHTML=`Student: <b>${name}</b> &nbsp;·&nbsp; Rating ${s.rating} &nbsp;·&nbsp; Focus: ${themeSet} &nbsp;·&nbsp; `+
+    new Date().toLocaleDateString();
+  const b=el("shBody"); b.innerHTML="";
+  currentDrill.forEach((p,i)=>{ b.innerHTML+=`<tr><td>${i+1}</td><td>${p.PuzzleId}</td><td>${p.Themes}</td><td style="text-align:right">${p.Rating}</td></tr>`; });
+  el("shFoot").innerHTML=`Generated by CoachBoard (DAV Lab AAT prototype). `+
+    (IS_REAL?"Puzzle IDs from the uploaded Lichess CSV — open at lichess.org/training/{id}.":"DEMO: synthetic puzzle IDs — not real Lichess puzzles.");
+  window.print();
+};
+
+/* ---------- load real CSV ---------- */
+el("loadBtn").onclick=()=>el("file").click();
+el("file").onchange=e=>{
+  const f=e.target.files[0]; if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{ try{
+    const rows=parseCSV(rd.result);
+    if(rows.length<20){alert("Could not read enough rows. Expected Lichess columns incl. Rating, Popularity, NbPlays, RatingDeviation, Themes.");return;}
+    DATA=rows; IS_REAL=true; selected=new Set(); selPuzzle=null;
+    document.querySelector(".demo").style.display="none";
+    buildChips(); render();
+  }catch(err){alert("Parse error: "+err.message);} };
+  rd.readAsText(f);
+};
+
+/* ---------- presets ---------- */
+[...el("presets").children].forEach(btn=>{
+  btn.onclick=()=>{
+    el("rating").value=btn.dataset.r;
+    const want=btn.dataset.t.split(",");
+    selected=new Set();
+    want.forEach(t=>{ if(presentThemes().includes(t)) selected.add(t); });
+    [...el("themeChips").children].forEach(b=>b.setAttribute("aria-pressed",selected.has(b.textContent)?"true":"false"));
+    render();
+  };
+});
+
+/* ---------- wire controls ---------- */
+["rating","pop","plays","rd","band"].forEach(id=>el(id).addEventListener("input",render));
+buildChips(); render();
+</script>
+</body>
+</html>
