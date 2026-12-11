@@ -3,132 +3,165 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
 <title>CoachBoard — chess lesson-planning dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --paper:#F4EFE4; --card:#FBF8F0; --ink:#1A1813; --ink-soft:#4A463C;
-    --line:#D8CFBC; --line-strong:#C3B79C;
-    --brass:#9A6B1F; --brass-soft:#C9A24B;
-    --sage:#4C6450; --sage-soft:#7E9A80; --teal:#315F5B;
-    --board-l:#E8DCC2; --board-d:#6C7E63; --flag:#8A5A00; --flag-bg:#F7ECCE;
-    --ok:#3C6E4B; --warn:#9A6B1F;
+    --bg:#0B0E13; --surface:#12161D; --surface2:#191E27; --surface3:#212734;
+    --ink:#ECEFF4; --ink-soft:#A4ADBA; --ink-mute:#6C7686;
+    --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.12);
+    --accent:#8EA2FF; --accent-hover:#A9B8FF; --accent-ink:#0B0E13; --accent-tint:rgba(142,162,255,.14);
+    --amber:#F5B547; --ok:#5BD69A; --bad:#FF7A6B;
+    --r-xl:22px; --r-lg:18px; --r-md:12px; --r-sm:8px;
   }
   *{box-sizing:border-box}
   html,body{margin:0}
-  body{
-    background:var(--paper); color:var(--ink);
-    font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    -webkit-font-smoothing:antialiased;
-  }
-  .wrap{max-width:1180px;margin:0 auto;padding:28px 26px 72px}
-  h1,h2,h3,.serif{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif}
+  body{background:
+      radial-gradient(900px 480px at 15% -12%, rgba(142,162,255,.15), transparent 70%),
+      radial-gradient(700px 420px at 100% 0%, rgba(91,214,154,.05), transparent 70%),
+      var(--bg);
+    color:var(--ink);
+    font:14.5px/1.5 "Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  .wrap{max-width:1260px;margin:0 auto;padding:24px 28px 64px}
+  h1,h2,h3{font-weight:600;letter-spacing:-.02em}
   .tnum{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+  code{font-size:.9em;background:var(--surface2);padding:1px 6px;border-radius:6px}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms !important}}
 
   /* Masthead */
-  .mast{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;
-    border-bottom:2px solid var(--ink);padding-bottom:14px}
-  .brandrow{display:flex;align-items:center;gap:14px}
-  .knight{width:42px;height:42px;flex:0 0 auto}
-  .brand h1{font-size:30px;margin:0;letter-spacing:.2px}
-  .brand .sub{color:var(--ink-soft);font-size:13px;margin-top:2px;max-width:52ch}
-  .mast .meta{text-align:right;color:var(--ink-soft);font-size:11.5px;line-height:1.7;text-transform:uppercase;letter-spacing:.09em}
+  .mast{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+  .brandrow{display:flex;align-items:center;gap:12px}
+  .knight{width:36px;height:36px;flex:0 0 auto}
+  .brand h1{font-size:17px;margin:0;line-height:1.2}
+  .brand .sub{color:var(--ink-mute);font-size:13px;margin-top:1px;max-width:64ch}
+  .mast .meta{color:var(--ink-mute);font-size:12.5px;text-align:right}
 
-  /* Demo banner */
-  .demo{display:flex;gap:12px;align-items:flex-start;background:var(--flag-bg);
-    border:1px solid var(--brass-soft);border-left:4px solid var(--flag);
-    padding:11px 14px;margin:16px 0 20px;border-radius:3px;font-size:12.5px;color:#5f4410}
-  .demo b{color:#4a3407}
+  /* Demo notice */
+  .demo{display:flex;gap:14px;align-items:center;background:rgba(245,181,71,.07);
+    border:1px solid rgba(245,181,71,.22);padding:12px 12px 12px 16px;margin:24px 0 0;border-radius:var(--r-lg);font-size:13px;color:#D8C49A;line-height:1.5}
+  .demo::before{content:"";flex:0 0 8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 4px rgba(245,181,71,.15);align-self:flex-start;margin-top:6px}
+  .demo b{color:#F6E2B5;font-weight:600}
+  .demo code{background:rgba(245,181,71,.12);color:#F6E2B5}
   .demo .load{margin-left:auto;flex:0 0 auto}
-  .btn{font:inherit;font-size:12.5px;cursor:pointer;border:1px solid var(--line-strong);
-    background:var(--card);color:var(--ink);padding:7px 12px;border-radius:3px}
-  .btn:hover{border-color:var(--ink);background:#fff}
-  .btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-  .btn.primary:hover{background:#000}
+  @media(max-width:600px){.demo{flex-wrap:wrap}.demo>div:first-of-type{flex:1 1 calc(100% - 30px)}.demo .load{margin-left:22px}}
+  .btn{font:inherit;font-size:13.5px;font-weight:500;cursor:pointer;border:1px solid var(--line2);
+    background:var(--surface);color:var(--ink);height:38px;padding:0 16px;border-radius:999px;transition:background .15s,border-color .15s,transform .1s}
+  .btn:hover{background:var(--surface2);border-color:rgba(255,255,255,.2)}
+  .btn:active{transform:scale(.97)}
+  .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600;box-shadow:0 8px 24px -8px rgba(142,162,255,.6)}
+  .btn.primary:hover{background:var(--accent-hover)}
+
+  /* KPI bento */
+  .kpis{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px;margin:16px 0 12px}
+  .kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px 22px}
+  .kpi:first-child{background:linear-gradient(135deg,rgba(142,162,255,.16),rgba(142,162,255,0) 60%),var(--surface)}
+  @media(max-width:760px){.kpis{grid-template-columns:1fr}}
+  .kpi .k{font-size:13px;color:var(--ink-soft);font-weight:500}
+  .kpi .v{font-size:48px;font-weight:600;letter-spacing:-.045em;line-height:1.05;margin-top:10px}
+  .kpi.alt .v{color:var(--amber)}
+  .kpi .n{font-size:12.5px;color:var(--ink-mute);margin-top:6px}
 
   /* Layout */
-  .grid{display:grid;grid-template-columns:268px 1fr;gap:22px;margin-top:4px}
-  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+  .grid{display:grid;grid-template-columns:290px minmax(0,1fr);gap:12px;align-items:start}
+  @media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+  .grid>*,.cols>*{min-width:0}
+  .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 
-  .panel{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:16px 16px 18px}
-  .panel h3{margin:0 0 12px;font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-soft);
-    border-bottom:1px solid var(--line);padding-bottom:8px}
-  .ctl{margin:14px 0}
-  .ctl:first-of-type{margin-top:0}
-  .ctl label{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--ink-soft);margin-bottom:6px}
-  .ctl label b{color:var(--ink);font-size:14px}
-  input[type=range]{width:100%;accent-color:var(--sage);margin:2px 0}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px;position:sticky;top:16px}
+  @media(max-width:880px){.panel{position:static}}
+  .panel h3{margin:0 0 14px;font-size:14px;color:var(--ink)}
+  .panel .sect{border-top:1px solid var(--line);margin-top:22px;padding-top:20px}
+  .ctl{margin:18px 0}
+  .panel h3 + .ctl{margin-top:0}
+  .ctl label{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--ink-soft);margin-bottom:10px}
+  .ctl label b{color:var(--ink);font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:20px;margin:0;background:transparent;cursor:pointer;--p:50%}
+  input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--accent) var(--p),var(--surface3) var(--p))}
+  input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:var(--surface3)}
+  input[type=range]::-moz-range-progress{height:4px;border-radius:4px;background:var(--accent)}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 4px rgba(142,162,255,.25),0 2px 6px rgba(0,0,0,.4)}
+  input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 4px rgba(142,162,255,.25),0 2px 6px rgba(0,0,0,.4)}
+  input[type=range]:focus-visible{outline:none}
+  input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 5px rgba(142,162,255,.5)}
   .themes{display:flex;flex-wrap:wrap;gap:6px}
-  .chip{font-size:12px;border:1px solid var(--line-strong);background:#fff;color:var(--ink-soft);
-    padding:4px 9px;border-radius:999px;cursor:pointer;user-select:none}
-  .chip[aria-pressed="true"]{background:var(--sage);border-color:var(--sage);color:#fff}
-  .hint{font-size:11.5px;color:var(--ink-soft);margin-top:8px;line-height:1.45}
+  .chip{font:inherit;font-size:12.5px;border:1px solid var(--line2);background:transparent;color:var(--ink-soft);
+    padding:4px 11px;border-radius:999px;cursor:pointer;user-select:none;transition:all .12s}
+  .chip:hover{color:var(--ink);border-color:rgba(255,255,255,.22)}
+  .chip[aria-pressed="true"]{background:var(--accent-tint);border-color:rgba(142,162,255,.55);color:var(--accent-hover)}
+  .hint{font-size:12.5px;color:var(--ink-mute);margin-top:12px;line-height:1.5}
 
-  /* KPI row */
-  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
-  .kpi{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--sage);border-radius:4px;padding:13px 15px}
-  .kpi .v{font-size:27px;font-family:inherit;font-weight:600;letter-spacing:.3px}
-  .kpi.alt{border-top-color:var(--brass)}
-  .kpi .k{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--ink-soft);margin-bottom:3px}
-  .kpi .n{font-size:11px;color:var(--ink-soft);margin-top:3px}
-
-  .card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:16px 18px;margin-bottom:18px}
-  .card h2{font-size:17px;margin:0 0 3px}
-  .card .cap{color:var(--ink-soft);font-size:12px;margin:0 0 12px}
-  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--ink-soft);margin-top:4px}
-  .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:24px 26px;margin-bottom:12px}
+  .card h2{font-size:18px;margin:0 0 4px}
+  .card .cap{color:var(--ink-mute);font-size:13px;margin:0 0 20px;max-width:78ch}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-soft);margin-top:10px}
+  .sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 
   /* drill set */
-  .cols{display:grid;grid-template-columns:1fr 300px;gap:18px}
-  @media(max-width:720px){.cols{grid-template-columns:1fr}}
-  table{border-collapse:collapse;width:100%;font-size:13px}
-  th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line)}
-  th{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-soft);font-weight:600}
-  tbody tr{cursor:pointer}
-  tbody tr:hover{background:#fff}
-  tbody tr.sel{background:#F0E8D4}
-  td.r{text-align:right;font-variant-numeric:tabular-nums}
-  .tag{display:inline-block;font-size:10.5px;background:#EEE6D4;color:#5c5340;border-radius:3px;padding:1px 6px;margin:1px 3px 1px 0}
-  .board{width:100%;aspect-ratio:1;border:1px solid var(--line-strong);border-radius:3px;display:block}
-  .bmeta{font-size:12px;color:var(--ink-soft);margin-top:8px}
-  .bmeta b{color:var(--ink)}
-  .qbadge{font-size:11px;padding:2px 7px;border-radius:999px;border:1px solid}
-  .q-pass{color:var(--ok);border-color:#aacdae;background:#eef6ef}
-  .q-fail{color:#8a3b2f;border-color:#dcb3ab;background:#faeeeb}
+  .cols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px}
+  @media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+  table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+  th{font-size:12px;color:var(--ink-mute);font-weight:500;padding-top:0}
+  td{color:var(--ink-soft)}
+  tbody tr{cursor:pointer;transition:background .1s}
+  tbody tr:hover td{background:rgba(255,255,255,.025)}
+  tbody tr.sel td{background:var(--accent-tint);color:var(--ink);border-bottom-color:transparent}
+  tbody tr.sel td:first-child{border-radius:10px 0 0 10px}
+  tbody tr.sel td:last-child{border-radius:0 10px 10px 0}
+  td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+  .tag{display:inline-block;font-size:12px;background:var(--surface3);color:var(--ink-soft);border-radius:999px;padding:1px 9px;margin:1px 4px 1px 0}
+  .boardframe{padding:8px;border-radius:var(--r-lg);background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--line);
+    box-shadow:0 24px 60px -28px rgba(0,0,0,.85)}
+  .board{width:100%;aspect-ratio:1;border-radius:11px;display:block}
+  .bmeta{font-size:12.5px;color:var(--ink-mute);margin-top:14px;line-height:1.6}
+  .bmeta b{color:var(--ink);font-weight:600}
+  .qbadge{font-size:13px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
 
-  .dq{font-size:11.5px;color:var(--ink-soft);margin-top:10px}
-  .foot{margin-top:26px;border-top:1px solid var(--line);padding-top:14px;font-size:11.5px;color:var(--ink-soft);line-height:1.6}
-  .foot a{color:var(--brass)}
+  .dq{font-size:12.5px;color:var(--ink-mute);margin-top:14px;line-height:1.5}
+  .foot{margin-top:40px;border-top:1px solid var(--line);padding-top:18px;font-size:12.5px;color:var(--ink-mute);line-height:1.6;max-width:90ch}
+  .foot b{color:var(--ink-soft);font-weight:600}
+  .foot a{color:var(--accent)}
 
-  .sheetbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
-  .nameinput{font:inherit;font-size:13px;border:1px solid var(--line-strong);border-radius:3px;padding:6px 9px;background:#fff;width:160px}
+  .sheetbtns{display:flex;gap:8px;margin-top:14px}
+  .nameinput{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:999px;height:38px;padding:0 14px;background:var(--bg);color:var(--ink);min-width:0;flex:1}
+  .nameinput::placeholder{color:var(--ink-mute)}
+  .nameinput:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-tint)}
 
   /* presets */
-  .presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
-  .preset{font-size:11.5px;border:1px solid var(--line-strong);background:#fff;color:var(--ink-soft);
-    padding:5px 9px;border-radius:3px;cursor:pointer}
-  .preset:hover{border-color:var(--sage);color:var(--sage)}
+  .presets{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:14px;padding:4px;background:var(--bg);border:1px solid var(--line);border-radius:14px}
+  .preset{font:inherit;font-size:12.5px;font-weight:500;border:0;background:transparent;color:var(--ink-soft);
+    padding:6px 4px;border-radius:10px;cursor:pointer;line-height:1.3}
+  .preset span{display:block;font-size:11.5px;color:var(--ink-mute);font-weight:400;font-variant-numeric:tabular-nums}
+  .preset:hover{background:var(--surface3);color:var(--ink)}
 
   /* tooltip */
-  .tip{position:fixed;pointer-events:none;z-index:50;background:var(--ink);color:#F4EFE4;
-    font-size:11.5px;line-height:1.45;padding:7px 9px;border-radius:4px;max-width:220px;
-    box-shadow:0 4px 14px rgba(0,0,0,.22);opacity:0;transition:opacity .08s;transform:translate(-50%,-115%)}
+  .tip{position:fixed;pointer-events:none;z-index:50;background:rgba(25,30,39,.92);color:var(--ink-soft);border:1px solid var(--line2);
+    font-size:12px;line-height:1.5;padding:9px 11px;border-radius:12px;max-width:240px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    box-shadow:0 12px 32px rgba(0,0,0,.5);opacity:0;transition:opacity .08s;transform:translate(-50%,-115%)}
   .tip.on{opacity:1}
-  .tip b{color:#F3D79A}
+  .tip b{color:var(--ink);font-weight:600}
+  #boxplot,#scatter{display:block;height:auto}
   #boxplot text.lab{cursor:pointer}
-  #boxplot text.lab:hover{fill:var(--sage) !important}
+  #boxplot text.lab:hover{fill:var(--accent-hover) !important}
 
   /* print */
   #sheet{display:none}
   @media print{
-    body{background:#fff}
+    body{background:#fff;color:#000}
     .noprint{display:none !important}
     #sheet{display:block}
     .wrap{padding:0}
   }
   #sheet{font-size:13px;color:#000}
-  #sheet h2{font-family:"Iowan Old Style",Georgia,serif;margin:0 0 2px}
+  #sheet h2{margin:0 0 2px}
   #sheet .sh-meta{color:#333;font-size:12px;margin-bottom:14px;border-bottom:1px solid #999;padding-bottom:10px}
   #sheet table{font-size:12.5px}
+  #sheet th,#sheet td{color:#000;border-bottom:1px solid #ccc}
   #sheet .sh-foot{margin-top:16px;font-size:10.5px;color:#444}
 </style>
 </head>
@@ -139,27 +172,25 @@
   <header class="mast noprint">
     <div class="brandrow">
       <svg class="knight" viewBox="0 0 48 48" aria-hidden="true">
-        <rect width="48" height="48" rx="7" fill="#1A1813"/>
-        <path transform="translate(9,8) scale(0.92)" fill="#F4EFE4"
-          d="M11 2c-1 3-5 4-7 9-1 2-2 5 0 7l3-2c-1 3-3 4-3 8 0 2 1 3 1 5h18c1-5 2-9 1-14C23 16 20 9 16 5c0-1 1-2 0-3-1 0-2 1-3 1 0-1 0-2-2-1zM9 12a1.2 1.2 0 1 1 0 .01z"/>
-        <rect x="14" y="40" width="22" height="3" rx="1.2" transform="translate(-1,-4)" fill="#F4EFE4"/>
+        <defs><linearGradient id="kg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A9B8FF"/><stop offset="1" stop-color="#6F86FF"/></linearGradient></defs>
+        <rect width="48" height="48" rx="13" fill="url(#kg)"/>
+        <path transform="translate(9,8) scale(0.92)" fill="#FFFFFF"
+          d="M11 2c-1 3-5 4-7 9-1 2-2 5 0 7l3-2c-1 3-3 4-3 8 0 2 1 3 1 5h18c1-5 2-9 1-14C23 16 20 9 16 5c0-1 1-2 0-3-1 0-2 1-3 1 0-1 0-2-2-1z"/>
+        <rect x="13" y="36" width="22" height="3" rx="1.2" fill="#FFFFFF"/>
       </svg>
       <div class="brand">
         <h1>CoachBoard</h1>
-        <div class="sub">Evidence-based chess lesson planning on the open Lichess puzzle corpus. Pick a student's rating and weakness; get a quality-filtered drill set.</div>
+        <div class="sub">Lesson planning on the open Lichess puzzle set. Pick a student's rating and weak spots to get a quality-filtered drill set.</div>
       </div>
     </div>
-    <div class="meta">
-      DAV Lab AAT · Prototype<br>Mithun &amp; Haripriya<br>v0 · demo build
-    </div>
+    <div class="meta">DAV Lab AAT prototype, by Mithun &amp; Haripriya</div>
   </header>
 
   <!-- ===== Honest demo banner ===== -->
   <div class="demo noprint">
     <div>
-      <b>Demonstration build.</b> Running on a <b>synthetic 2,000-puzzle sample</b> generated to mimic the real Lichess
-      schema and plausible difficulty distributions. It is <b>not</b> real Lichess data, and nothing here is a finding.
-      The analytics logic is real — load the actual <code>lichess_db_puzzle.csv</code> and every view recomputes on it.
+      <b>You're viewing demo data.</b> This is a synthetic 2,000-puzzle sample shaped like the real Lichess schema, so nothing
+      here is a finding yet. Load the real <code>lichess_db_puzzle.csv</code> and every view recomputes from it.
     </div>
     <div class="load">
       <input id="file" type="file" accept=".csv,.tsv,text/csv" style="display:none">
@@ -170,97 +201,96 @@
   <!-- ===== KPIs ===== -->
   <div class="kpis noprint">
     <div class="kpi"><div class="k">Quality puzzles available</div><div class="v tnum" id="kpiCount">—</div><div class="n" id="kpiCountN">for current band &amp; themes</div></div>
-    <div class="kpi alt"><div class="k">Median difficulty gap</div><div class="v tnum" id="kpiGap">—</div><div class="n">|theme median − student rating|, lower is better</div></div>
+    <div class="kpi alt"><div class="k">Median difficulty gap</div><div class="v tnum" id="kpiGap">—</div><div class="n">Distance from theme median to student rating; lower is better</div></div>
     <div class="kpi"><div class="k">Suggested tier</div><div class="v" id="kpiTier">—</div><div class="n" id="kpiTierN">vs selected themes</div></div>
   </div>
 
   <div class="grid">
     <!-- ===== Controls ===== -->
     <aside class="panel noprint">
-      <h3>Student &amp; filters</h3>
+      <h3>Student</h3>
       <div class="ctl">
-        <label>Student rating <b class="tnum" id="ratingOut">1200</b></label>
+        <label>Rating <b class="tnum" id="ratingOut">1200</b></label>
         <input type="range" id="rating" min="500" max="2400" step="25" value="1200">
         <div class="presets" id="presets">
-          <button class="preset" data-r="800" data-t="hangingPiece,fork">Beginner · 800</button>
-          <button class="preset" data-r="1500" data-t="pin,skewer,fork">Club · 1500</button>
-          <button class="preset" data-r="2000" data-t="sacrifice,deflection">Advanced · 2000</button>
+          <button class="preset" data-r="800" data-t="hangingPiece,fork">Beginner<span>800</span></button>
+          <button class="preset" data-r="1500" data-t="pin,skewer,fork">Club<span>1500</span></button>
+          <button class="preset" data-r="2000" data-t="sacrifice,deflection">Advanced<span>2000</span></button>
         </div>
       </div>
       <div class="ctl">
-        <label>Weakness themes</label>
+        <label>Weak themes</label>
         <div class="themes" id="themeChips"></div>
-        <div class="hint">Click to toggle. Charts use all themes; the drill set uses the selected ones (or all if none).</div>
+        <div class="hint">Charts always show every theme. The drill set uses the ones you pick, or all of them if none are picked.</div>
       </div>
-      <h3 style="margin-top:20px">Quality gate</h3>
-      <div class="ctl">
-        <label>Min Popularity <b class="tnum" id="popOut">90</b></label>
-        <input type="range" id="pop" min="0" max="100" step="5" value="90">
+      <div class="sect">
+        <h3>Quality gate</h3>
+        <div class="ctl">
+          <label>Min popularity <b class="tnum" id="popOut">90</b></label>
+          <input type="range" id="pop" min="0" max="100" step="5" value="90">
+        </div>
+        <div class="ctl">
+          <label>Min plays <b class="tnum" id="playsOut">50</b></label>
+          <input type="range" id="plays" min="0" max="500" step="10" value="50">
+        </div>
+        <div class="ctl">
+          <label>Max rating deviation <b class="tnum" id="rdOut">80</b></label>
+          <input type="range" id="rd" min="30" max="160" step="5" value="80">
+        </div>
+        <div class="ctl">
+          <label>Rating window ± <b class="tnum" id="bandOut">150</b></label>
+          <input type="range" id="band" min="50" max="400" step="25" value="150">
+        </div>
+        <div class="dq" id="dq">—</div>
       </div>
-      <div class="ctl">
-        <label>Min NbPlays <b class="tnum" id="playsOut">50</b></label>
-        <input type="range" id="plays" min="0" max="500" step="10" value="50">
-      </div>
-      <div class="ctl">
-        <label>Max RatingDeviation <b class="tnum" id="rdOut">80</b></label>
-        <input type="range" id="rd" min="30" max="160" step="5" value="80">
-      </div>
-      <div class="ctl">
-        <label>Rating window ± <b class="tnum" id="bandOut">150</b></label>
-        <input type="range" id="band" min="50" max="400" step="25" value="150">
-      </div>
-      <div class="dq" id="dq">—</div>
     </aside>
 
     <!-- ===== Main views ===== -->
     <main>
-      <!-- O1 theme difficulty -->
       <section class="card noprint">
-        <h2>Theme-difficulty map</h2>
-        <p class="cap">Median &amp; interquartile range of puzzle rating for each theme (quality-filtered). The vertical line is the student's rating — themes whose box straddles it are rating-appropriate.</p>
+        <h2>Theme difficulty</h2>
+        <p class="cap">Median and interquartile range of puzzle rating per theme, after the quality gate. Themes whose box crosses the amber student line are at the right level. Click a theme to focus the drill set on it.</p>
         <svg id="boxplot" width="100%" preserveAspectRatio="xMinYMin meet"></svg>
       </section>
 
-      <!-- O2 drill set -->
       <section class="card noprint">
-        <h2>Drill-set builder</h2>
-        <p class="cap">Quality puzzles within the rating window for the selected themes, nearest the student's rating first. Click a row to preview the position.</p>
+        <h2>Drill set</h2>
+        <p class="cap">Quality puzzles inside the rating window for the picked themes, closest to the student's rating first. Click a row to preview the position.</p>
         <div class="cols">
-          <div>
+          <div class="tablewrap">
             <table>
-              <thead><tr><th>Puzzle</th><th>Themes</th><th class="r">Rating</th><th class="r">Pop</th><th class="r">Plays</th></tr></thead>
+              <thead><tr><th>Puzzle</th><th>Themes</th><th class="r">Rating</th><th class="r">Popularity</th><th class="r">Plays</th></tr></thead>
               <tbody id="drillBody"></tbody>
             </table>
           </div>
           <div>
-            <svg id="board" class="board" viewBox="0 0 80 80" aria-label="position preview"></svg>
+            <div class="boardframe"><svg id="board" class="board" viewBox="0 0 80 80" aria-label="position preview"></svg></div>
             <div class="bmeta" id="boardMeta">Select a puzzle to preview.</div>
             <div class="sheetbtns">
-              <input class="nameinput" id="studentName" placeholder="Student name">
-              <button class="btn" id="printBtn">Print / export sheet</button>
+              <input class="nameinput" id="studentName" placeholder="Student name" aria-label="Student name">
+              <button class="btn" id="printBtn">Print sheet</button>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- scatter -->
       <section class="card noprint">
-        <h2>Rating × popularity</h2>
-        <p class="cap">Every puzzle in the current theme set; bubble size = number of plays. Filled marks pass the quality gate, hollow fail it — you can see how much the gate removes.</p>
+        <h2>Rating vs popularity</h2>
+        <p class="cap">Every puzzle in the current theme set, sized by number of plays. Filled dots pass the quality gate and hollow ones don't, so you can see how much the gate removes.</p>
         <svg id="scatter" width="100%" preserveAspectRatio="xMinYMin meet"></svg>
         <div class="legend">
-          <span><span class="sw" style="background:var(--sage)"></span>passes quality gate</span>
-          <span><span class="sw" style="background:#fff;border:1px solid var(--line-strong)"></span>filtered out</span>
-          <span><span class="sw" style="background:var(--brass)"></span>student rating</span>
+          <span><span class="sw" style="background:var(--accent)"></span>Passes quality gate</span>
+          <span><span class="sw" style="background:transparent;border:1px solid #566072"></span>Filtered out</span>
+          <span><span class="sw" style="background:var(--amber);border-radius:2px;width:3px;height:12px"></span>Student rating</span>
         </div>
       </section>
     </main>
   </div>
 
   <div class="foot noprint">
-    <b>Winner topic — CoachBoard.</b> Dataset: Lichess puzzle database, CC0 (<a href="https://database.lichess.org/">database.lichess.org</a>),
-    6,217,718 puzzles. This prototype demonstrates the interface and the analytics logic on synthetic data; load the real file to produce actual results.
-    Expected patterns (e.g. themes separating into difficulty tiers) are <b>hypotheses to test</b>, not findings. Built for the DAV Lab AAT — not valid for credit until the team confirms late submission and the topic change with their teacher.
+    <b>Dataset:</b> Lichess puzzle database, CC0 (<a href="https://database.lichess.org/">database.lichess.org</a>), 6,217,718 puzzles.
+    This prototype shows the interface and analytics logic on synthetic data; load the real file to get actual results.
+    Expected patterns, such as themes separating into difficulty tiers, are hypotheses to test, not findings. Built for the DAV Lab AAT; not valid for credit until the team confirms the late submission and topic change with their teacher. Pieces: cburnett set by Colin M.L. Burnett (GPLv2+).
   </div>
 
   <div id="tip" class="tip"></div>
@@ -280,6 +310,9 @@
 
 <script>
 "use strict";
+/* cburnett pieces (Colin M.L. Burnett, GPLv2+) */
+const PIECES={"wp": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PHBhdGggZD0iTTIyLjUgOWMtMi4yMSAwLTQgMS43OS00IDQgMCAuODkuMjkgMS43MS43OCAyLjM4QzE3LjMzIDE2LjUgMTYgMTguNTkgMTYgMjFjMCAyLjAzLjk0IDMuODQgMi40MSA1LjAzLTMgMS4wNi03LjQxIDUuNTUtNy40MSAxMy40N2gyM2MwLTcuOTItNC40MS0xMi40MS03LjQxLTEzLjQ3IDEuNDctMS4xOSAyLjQxLTMgMi40MS01LjAzIDAtMi40MS0xLjMzLTQuNS0zLjI4LTUuNjIuNDktLjY3Ljc4LTEuNDkuNzgtMi4zOCAwLTIuMjEtMS43OS00LTQtNHoiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==", "wb": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxnIGZpbGw9IiNmZmYiIHN0cm9rZS1saW5lY2FwPSJidXR0Ij48cGF0aCBkPSJNOSAzNmMzLjM5LS45NyAxMC4xMS40MyAxMy41LTIgMy4zOSAyLjQzIDEwLjExIDEuMDMgMTMuNSAyIDAgMCAxLjY1LjU0IDMgMi0uNjguOTctMS42NS45OS0zIC41LTMuMzktLjk3LTEwLjExLjQ2LTEzLjUtMS0zLjM5IDEuNDYtMTAuMTEuMDMtMTMuNSAxLTEuMzU0LjQ5LTIuMzIzLjQ3LTMtLjUgMS4zNTQtMS45NCAzLTIgMy0yeiIvPjxwYXRoIGQ9Ik0xNSAzMmMyLjUgMi41IDEyLjUgMi41IDE1IDAgLjUtMS41IDAtMiAwLTIgMC0yLjUtMi41LTQtMi41LTQgNS41LTEuNSA2LTExLjUtNS0xNS41LTExIDQtMTAuNSAxNC01IDE1LjUgMCAwLTIuNSAxLjUtMi41IDQgMCAwLS41LjUgMCAyeiIvPjxwYXRoIGQ9Ik0yNSA4YTIuNSAyLjUgMCAxIDEtNSAwIDIuNSAyLjUgMCAxIDEgNSAweiIvPjwvZz48cGF0aCBkPSJNMTcuNSAyNmgxME0xNSAzMGgxNW0tNy41LTE0LjV2NU0yMCAxOGg1IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+PC9nPjwvc3ZnPg==", "wn": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMGMxMC41IDEgMTYuNSA4IDE2IDI5SDE1YzAtOSAxMC02LjUgOC0yMSIgZmlsbD0iI2ZmZiIvPjxwYXRoIGQ9Ik0yNCAxOGMuMzggMi45MS01LjU1IDcuMzctOCA5LTMgMi0yLjgyIDQuMzQtNSA0LTEuMDQyLS45NCAxLjQxLTMuMDQgMC0zLTEgMCAuMTkgMS4yMy0xIDItMSAwLTQuMDAzIDEtNC00IDAtMiA2LTEyIDYtMTJzMS44OS0xLjkgMi0zLjVjLS43My0uOTk0LS41LTItLjUtMyAxLTEgMyAyLjUgMyAyLjVoMnMuNzgtMS45OTIgMi41LTNjMSAwIDEgMyAxIDMiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNOS41IDI1LjVhLjUuNSAwIDEgMS0xIDAgLjUuNSAwIDEgMSAxIDB6bTUuNDMzLTkuNzVhLjUgMS41IDMwIDEgMS0uODY2LS41LjUgMS41IDMwIDEgMSAuODY2LjV6IiBmaWxsPSIjMDAwIi8+PC9nPjwvc3ZnPg==", "wr": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0iI2ZmZiIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik05IDM5aDI3di0zSDl2M3ptMy0zdi00aDIxdjRIMTJ6bS0xLTIyVjloNHYyaDVWOWg1djJoNVY5aDR2NSIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz48cGF0aCBkPSJNMzQgMTRsLTMgM0gxNGwtMy0zIi8+PHBhdGggZD0iTTMxIDE3djEyLjVIMTRWMTciIHN0cm9rZS1saW5lY2FwPSJidXR0IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+PHBhdGggZD0iTTMxIDI5LjVsMS41IDIuNWgtMjBsMS41LTIuNSIvPjxwYXRoIGQ9Ik0xMSAxNGgyMyIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIvPjwvZz48L3N2Zz4=", "wq": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0iI2ZmZiIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik04IDEyYTIgMiAwIDEgMS00IDAgMiAyIDAgMSAxIDQgMHptMTYuNS00LjVhMiAyIDAgMSAxLTQgMCAyIDIgMCAxIDEgNCAwek00MSAxMmEyIDIgMCAxIDEtNCAwIDIgMiAwIDEgMSA0IDB6TTE2IDguNWEyIDIgMCAxIDEtNCAwIDIgMiAwIDEgMSA0IDB6TTMzIDlhMiAyIDAgMSAxLTQgMCAyIDIgMCAxIDEgNCAweiIvPjxwYXRoIGQ9Ik05IDI2YzguNS0xLjUgMjEtMS41IDI3IDBsMi0xMi03IDExVjExbC01LjUgMTMuNS0zLTE1LTMgMTUtNS41LTE0VjI1TDcgMTRsMiAxMnoiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+PHBhdGggZD0iTTkgMjZjMCAyIDEuNSAyIDIuNSA0IDEgMS41IDEgMSAuNSAzLjUtMS41IDEtMS41IDIuNS0xLjUgMi41LTEuNSAxLjUuNSAyLjUuNSAyLjUgNi41IDEgMTYuNSAxIDIzIDAgMCAwIDEuNS0xIDAtMi41IDAgMCAuNS0xLjUtMS0yLjUtLjUtMi41LS41LTIgLjUtMy41IDEtMiAyLjUtMiAyLjUtNC04LjUtMS41LTE4LjUtMS41LTI3IDB6IiBzdHJva2UtbGluZWNhcD0iYnV0dCIvPjxwYXRoIGQ9Ik0xMS41IDMwYzMuNS0xIDE4LjUtMSAyMiAwTTEyIDMzLjVjNi0xIDE1LTEgMjEgMCIgZmlsbD0ibm9uZSIvPjwvZz48L3N2Zz4=", "wk": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMi41IDExLjYzVjZNMjAgOGg1IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+PHBhdGggZD0iTTIyLjUgMjVzNC41LTcuNSAzLTEwLjVjMCAwLTEtMi41LTMtMi41cy0zIDIuNS0zIDIuNWMtMS41IDMgMyAxMC41IDMgMTAuNSIgZmlsbD0iI2ZmZiIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiLz48cGF0aCBkPSJNMTEuNSAzN2M1LjUgMy41IDE1LjUgMy41IDIxIDB2LTdzOS00LjUgNi0xMC41Yy00LTYuNS0xMy41LTMuNS0xNiA0VjI3di0zLjVjLTMuNS03LjUtMTMtMTAuNS0xNi00LTMgNiA1IDEwIDUgMTBWMzd6IiBmaWxsPSIjZmZmIi8+PHBhdGggZD0iTTExLjUgMzBjNS41LTMgMTUuNS0zIDIxIDBtLTIxIDMuNWM1LjUtMyAxNS41LTMgMjEgMG0tMjEgMy41YzUuNS0zIDE1LjUtMyAyMSAwIi8+PC9nPjwvc3ZnPg==", "bp": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PHBhdGggZD0iTTIyLjUgOWMtMi4yMSAwLTQgMS43OS00IDQgMCAuODkuMjkgMS43MS43OCAyLjM4QzE3LjMzIDE2LjUgMTYgMTguNTkgMTYgMjFjMCAyLjAzLjk0IDMuODQgMi40MSA1LjAzLTMgMS4wNi03LjQxIDUuNTUtNy40MSAxMy40N2gyM2MwLTcuOTItNC40MS0xMi40MS03LjQxLTEzLjQ3IDEuNDctMS4xOSAyLjQxLTMgMi40MS01LjAzIDAtMi40MS0xLjMzLTQuNS0zLjI4LTUuNjIuNDktLjY3Ljc4LTEuNDkuNzgtMi4zOCAwLTIuMjEtMS43OS00LTQtNHoiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==", "bb": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxnIGZpbGw9IiMwMDAiIHN0cm9rZS1saW5lY2FwPSJidXR0Ij48cGF0aCBkPSJNOSAzNmMzLjM5LS45NyAxMC4xMS40MyAxMy41LTIgMy4zOSAyLjQzIDEwLjExIDEuMDMgMTMuNSAyIDAgMCAxLjY1LjU0IDMgMi0uNjguOTctMS42NS45OS0zIC41LTMuMzktLjk3LTEwLjExLjQ2LTEzLjUtMS0zLjM5IDEuNDYtMTAuMTEuMDMtMTMuNSAxLTEuMzU0LjQ5LTIuMzIzLjQ3LTMtLjUgMS4zNTQtMS45NCAzLTIgMy0yeiIvPjxwYXRoIGQ9Ik0xNSAzMmMyLjUgMi41IDEyLjUgMi41IDE1IDAgLjUtMS41IDAtMiAwLTIgMC0yLjUtMi41LTQtMi41LTQgNS41LTEuNSA2LTExLjUtNS0xNS41LTExIDQtMTAuNSAxNC01IDE1LjUgMCAwLTIuNSAxLjUtMi41IDQgMCAwLS41LjUgMCAyeiIvPjxwYXRoIGQ9Ik0yNSA4YTIuNSAyLjUgMCAxIDEtNSAwIDIuNSAyLjUgMCAxIDEgNSAweiIvPjwvZz48cGF0aCBkPSJNMTcuNSAyNmgxME0xNSAzMGgxNW0tNy41LTE0LjV2NU0yMCAxOGg1IiBzdHJva2U9IiNlY2VjZWMiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiLz48L2c+PC9zdmc+", "bn": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMGMxMC41IDEgMTYuNSA4IDE2IDI5SDE1YzAtOSAxMC02LjUgOC0yMSIgZmlsbD0iIzAwMCIvPjxwYXRoIGQ9Ik0yNCAxOGMuMzggMi45MS01LjU1IDcuMzctOCA5LTMgMi0yLjgyIDQuMzQtNSA0LTEuMDQyLS45NCAxLjQxLTMuMDQgMC0zLTEgMCAuMTkgMS4yMy0xIDItMSAwLTQuMDAzIDEtNC00IDAtMiA2LTEyIDYtMTJzMS44OS0xLjkgMi0zLjVjLS43My0uOTk0LS41LTItLjUtMyAxLTEgMyAyLjUgMyAyLjVoMnMuNzgtMS45OTIgMi41LTNjMSAwIDEgMyAxIDMiIGZpbGw9IiMwMDAiLz48cGF0aCBkPSJNOS41IDI1LjVhLjUuNSAwIDEgMS0xIDAgLjUuNSAwIDEgMSAxIDB6bTUuNDMzLTkuNzVhLjUgMS41IDMwIDEgMS0uODY2LS41LjUgMS41IDMwIDEgMSAuODY2LjV6IiBmaWxsPSIjZWNlY2VjIiBzdHJva2U9IiNlY2VjZWMiLz48cGF0aCBkPSJNMjQuNTUgMTAuNGwtLjQ1IDEuNDUuNS4xNWMzLjE1IDEgNS42NSAyLjQ5IDcuOSA2Ljc1UzM1Ljc1IDI5LjA2IDM1LjI1IDM5bC0uMDUuNWgyLjI1bC4wNS0uNWMuNS0xMC4wNi0uODgtMTYuODUtMy4yNS0yMS4zNC0yLjM3LTQuNDktNS43OS02LjY0LTkuMTktNy4xNmwtLjUxLS4xeiIgZmlsbD0iI2VjZWNlYyIgc3Ryb2tlPSJub25lIi8+PC9nPjwvc3ZnPg==", "br": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik05IDM5aDI3di0zSDl2M3ptMy41LTdsMS41LTIuNWgxN2wxLjUgMi41aC0yMHptLS41IDR2LTRoMjF2NEgxMnoiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+PHBhdGggZD0iTTE0IDI5LjV2LTEzaDE3djEzSDE0eiIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiLz48cGF0aCBkPSJNMTQgMTYuNUwxMSAxNGgyM2wtMyAyLjVIMTR6TTExIDE0VjloNHYyaDVWOWg1djJoNVY5aDR2NUgxMXoiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+PHBhdGggZD0iTTEyIDM1LjVoMjFtLTIwLTRoMTltLTE4LTJoMTdtLTE3LTEzaDE3TTExIDE0aDIzIiBmaWxsPSJub25lIiBzdHJva2U9IiNlY2VjZWMiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIvPjwvZz48L3N2Zz4=", "bq": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxnIHN0cm9rZT0ibm9uZSI+PGNpcmNsZSBjeD0iNiIgY3k9IjEyIiByPSIyLjc1Ii8+PGNpcmNsZSBjeD0iMTQiIGN5PSI5IiByPSIyLjc1Ii8+PGNpcmNsZSBjeD0iMjIuNSIgY3k9IjgiIHI9IjIuNzUiLz48Y2lyY2xlIGN4PSIzMSIgY3k9IjkiIHI9IjIuNzUiLz48Y2lyY2xlIGN4PSIzOSIgY3k9IjEyIiByPSIyLjc1Ii8+PC9nPjxwYXRoIGQ9Ik05IDI2YzguNS0xLjUgMjEtMS41IDI3IDBsMi41LTEyLjVMMzEgMjVsLS4zLTE0LjEtNS4yIDEzLjYtMy0xNC41LTMgMTQuNS01LjItMTMuNkwxNCAyNSA2LjUgMTMuNSA5IDI2eiIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz48cGF0aCBkPSJNOSAyNmMwIDIgMS41IDIgMi41IDQgMSAxLjUgMSAxIC41IDMuNS0xLjUgMS0xLjUgMi41LTEuNSAyLjUtMS41IDEuNS41IDIuNS41IDIuNSA2LjUgMSAxNi41IDEgMjMgMCAwIDAgMS41LTEgMC0yLjUgMCAwIC41LTEuNS0xLTIuNS0uNS0yLjUtLjUtMiAuNS0zLjUgMS0yIDIuNS0yIDIuNS00LTguNS0xLjUtMTguNS0xLjUtMjcgMHoiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+PHBhdGggZD0iTTExIDM4LjVhMzUgMzUgMSAwIDAgMjMgMCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz48cGF0aCBkPSJNMTEgMjlhMzUgMzUgMSAwIDEgMjMgMG0tMjEuNSAyLjVoMjBtLTIxIDNhMzUgMzUgMSAwIDAgMjIgMG0tMjMgM2EzNSAzNSAxIDAgMCAyNCAwIiBmaWxsPSJub25lIiBzdHJva2U9IiNlY2VjZWMiLz48L2c+PC9zdmc+", "bk": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMi41IDExLjYzVjYiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiLz48cGF0aCBkPSJNMjIuNSAyNXM0LjUtNy41IDMtMTAuNWMwIDAtMS0yLjUtMy0yLjVzLTMgMi41LTMgMi41Yy0xLjUgMyAzIDEwLjUgMyAxMC41IiBmaWxsPSIjMDAwIiBzdHJva2UtbGluZWNhcD0iYnV0dCIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIvPjxwYXRoIGQ9Ik0xMS41IDM3YzUuNSAzLjUgMTUuNSAzLjUgMjEgMHYtN3M5LTQuNSA2LTEwLjVjLTQtNi41LTEzLjUtMy41LTE2IDRWMjd2LTMuNWMtMy41LTcuNS0xMy0xMC41LTE2LTQtMyA2IDUgMTAgNSAxMFYzN3oiIGZpbGw9IiMwMDAiLz48cGF0aCBkPSJNMjAgOGg1IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+PHBhdGggZD0iTTMyIDI5LjVzOC41LTQgNi4wMy05LjY1QzM0LjE1IDE0IDI1IDE4IDIyLjUgMjQuNWwuMDEgMi4xLS4wMS0yLjFDMjAgMTggOS45MDYgMTQgNi45OTcgMTkuODVjLTIuNDk3IDUuNjUgNC44NTMgOSA0Ljg1MyA5IiBzdHJva2U9IiNlY2VjZWMiLz48cGF0aCBkPSJNMTEuNSAzMGM1LjUtMyAxNS41LTMgMjEgMG0tMjEgMy41YzUuNS0zIDE1LjUtMyAyMSAwbS0yMSAzLjVjNS41LTMgMTUuNS0zIDIxIDAiIHN0cm9rZT0iI2VjZWNlYyIvPjwvZz48L3N2Zz4="};
+function syncRanges(){document.querySelectorAll('input[type=range]').forEach(r=>r.style.setProperty("--p",((r.value-r.min)/(r.max-r.min)*100)+"%"));}
 /* ---------- seeded PRNG (deterministic synthetic data) ---------- */
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 const rnd=mulberry32(20261211);
@@ -410,40 +443,40 @@ function drawBox(){
   const s=state(), rows=themeStats(s);
   const W=760,rowH=26,padT=22,padB=34,padL=132,padR=20;
   const H=padT+padB+rows.length*rowH;
-  const svg=el("boxplot"); svg.setAttribute("viewBox",`0 0 ${W} ${H}`); svg.style.height=H+"px"; svg.innerHTML="";
+  const svg=el("boxplot"); svg.setAttribute("viewBox",`0 0 ${W} ${H}`);  svg.innerHTML="";
   const xmin=400,xmax=2600, x=v=>padL+(Math.max(xmin,Math.min(xmax,v))-xmin)/(xmax-xmin)*(W-padL-padR);
   const NS="http://www.w3.org/2000/svg";
   const mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;};
   // axis ticks
   for(let v=500;v<=2500;v+=500){
-    svg.appendChild(mk("line",{x1:x(v),y1:padT-6,x2:x(v),y2:H-padB,stroke:"#E2D9C6"}));
-    const tx=mk("text",{x:x(v),y:H-padB+16,"text-anchor":"middle","font-size":10,fill:"#8a8370"});tx.textContent=v;svg.appendChild(tx);
+    svg.appendChild(mk("line",{x1:x(v),y1:padT-6,x2:x(v),y2:H-padB,stroke:"rgba(255,255,255,.06)"}));
+    const tx=mk("text",{x:x(v),y:H-padB+16,"text-anchor":"middle","font-size":10.5,fill:"#6C7686"});tx.textContent=v;svg.appendChild(tx);
   }
   // student rating line
   const sr=state().rating;
-  svg.appendChild(mk("line",{x1:x(sr),y1:padT-10,x2:x(sr),y2:H-padB,stroke:"#9A6B1F","stroke-width":1.5,"stroke-dasharray":"3 3"}));
-  const sl=mk("text",{x:x(sr),y:padT-14,"text-anchor":"middle","font-size":10,fill:"#9A6B1F","font-weight":600});sl.textContent="student "+sr;svg.appendChild(sl);
+  svg.appendChild(mk("line",{x1:x(sr),y1:padT-10,x2:x(sr),y2:H-padB,stroke:"#F5B547","stroke-width":1.5,"stroke-dasharray":"3 3"}));
+  const sl=mk("text",{x:x(sr),y:padT-14,"text-anchor":"middle","font-size":10.5,fill:"#F5B547","font-weight":600});sl.textContent="Student "+sr;svg.appendChild(sl);
   rows.forEach((r,i)=>{
     const cy=padT+i*rowH+rowH/2;
     const appro=sr>=r.q1&&sr<=r.q3;
     const isSel=selected.has(r.theme);
-    const col=appro?"#3C6E4B":"#51493a";
+    const col=appro?"#8EA2FF":"#566072";
     // label (clickable → toggle theme)
-    const lab=mk("text",{x:padL-10,y:cy+3.5,"text-anchor":"end","font-size":11.5,class:"lab",
-      fill:appro?"#3C6E4B":"#1A1813","font-weight":(appro||isSel)?600:400});
-    lab.textContent=(isSel?"● ":"")+r.theme;
+    const lab=mk("text",{x:padL-10,y:cy+3.5,"text-anchor":"end","font-size":12,class:"lab",
+      fill:appro?"#A9B8FF":"#A4ADBA","font-weight":(appro||isSel)?600:400});
+    lab.textContent=r.theme;
     lab.addEventListener("click",()=>toggleTheme(r.theme));
     svg.appendChild(lab);
     // whisker
-    svg.appendChild(mk("line",{x1:x(r.lo),y1:cy,x2:x(r.hi),y2:cy,stroke:"#B9AE97"}));
-    svg.appendChild(mk("line",{x1:x(r.lo),y1:cy-4,x2:x(r.lo),y2:cy+4,stroke:"#B9AE97"}));
-    svg.appendChild(mk("line",{x1:x(r.hi),y1:cy-4,x2:x(r.hi),y2:cy+4,stroke:"#B9AE97"}));
+    svg.appendChild(mk("line",{x1:x(r.lo),y1:cy,x2:x(r.hi),y2:cy,stroke:"#3A4250"}));
+    svg.appendChild(mk("line",{x1:x(r.lo),y1:cy-4,x2:x(r.lo),y2:cy+4,stroke:"#3A4250"}));
+    svg.appendChild(mk("line",{x1:x(r.hi),y1:cy-4,x2:x(r.hi),y2:cy+4,stroke:"#3A4250"}));
     // box
-    svg.appendChild(mk("rect",{x:x(r.q1),y:cy-7,width:Math.max(1,x(r.q3)-x(r.q1)),height:14,rx:2,
-      fill:appro?"rgba(76,100,80,.22)":"rgba(81,73,58,.14)",stroke:col,"stroke-width":isSel?1.8:1}));
+    svg.appendChild(mk("rect",{x:x(r.q1),y:cy-7,width:Math.max(1,x(r.q3)-x(r.q1)),height:14,rx:4,
+      fill:isSel?(appro?"rgba(142,162,255,.5)":"rgba(255,255,255,.16)"):(appro?"rgba(142,162,255,.18)":"rgba(255,255,255,.04)"),stroke:col,"stroke-width":isSel?1.6:1}));
     // median
     svg.appendChild(mk("line",{x1:x(r.med),y1:cy-7,x2:x(r.med),y2:cy+7,stroke:col,"stroke-width":2}));
-    const nn=mk("text",{x:x(r.hi)+6,y:cy+3.5,"font-size":9.5,fill:"#a59c86"});nn.textContent="n="+r.n;svg.appendChild(nn);
+    const nn=mk("text",{x:x(r.hi)+6,y:cy+3.5,"font-size":9.5,fill:"#566072"});nn.textContent="n="+r.n;svg.appendChild(nn);
     // hover hit-area
     const hit=mk("rect",{x:padL,y:cy-rowH/2,width:W-padL-padR,height:rowH,fill:"transparent",style:"cursor:pointer"});
     hit.addEventListener("mousemove",e=>showTip(e.clientX,e.clientY,
@@ -463,17 +496,17 @@ function drawScatter(){
   const themeSet=selected.size?selected:new Set(presentThemes());
   const pts=DATA.filter(p=>p.Themes.split(" ").some(t=>themeSet.has(t)));
   const W=760,H=300,padL=44,padR=16,padT=14,padB=36;
-  const svg=el("scatter"); svg.setAttribute("viewBox",`0 0 ${W} ${H}`); svg.style.height=H+"px"; svg.innerHTML="";
+  const svg=el("scatter"); svg.setAttribute("viewBox",`0 0 ${W} ${H}`);  svg.innerHTML="";
   const NS="http://www.w3.org/2000/svg";
   const mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;};
   const xmin=400,xmax=2800,x=v=>padL+(Math.max(xmin,Math.min(xmax,v))-xmin)/(xmax-xmin)*(W-padL-padR);
   const y=v=>padT+(100-Math.max(0,Math.min(100,v)))/100*(H-padT-padB);
   // grid + axes
-  for(let v=0;v<=100;v+=25){svg.appendChild(mk("line",{x1:padL,y1:y(v),x2:W-padR,y2:y(v),stroke:"#ECE4D2"}));
-    const t=mk("text",{x:padL-8,y:y(v)+3,"text-anchor":"end","font-size":10,fill:"#8a8370"});t.textContent=v;svg.appendChild(t);}
-  for(let v=500;v<=2500;v+=500){const t=mk("text",{x:x(v),y:H-padB+16,"text-anchor":"middle","font-size":10,fill:"#8a8370"});t.textContent=v;svg.appendChild(t);}
-  const ax=mk("text",{x:(padL+W-padR)/2,y:H-6,"text-anchor":"middle","font-size":10.5,fill:"#6a6352"});ax.textContent="puzzle rating";svg.appendChild(ax);
-  const ay=mk("text",{x:13,y:(padT+H-padB)/2,"text-anchor":"middle","font-size":10.5,fill:"#6a6352",transform:`rotate(-90 13 ${(padT+H-padB)/2})`});ay.textContent="popularity";svg.appendChild(ay);
+  for(let v=0;v<=100;v+=25){svg.appendChild(mk("line",{x1:padL,y1:y(v),x2:W-padR,y2:y(v),stroke:"rgba(255,255,255,.06)"}));
+    const t=mk("text",{x:padL-8,y:y(v)+3,"text-anchor":"end","font-size":10.5,fill:"#6C7686"});t.textContent=v;svg.appendChild(t);}
+  for(let v=500;v<=2500;v+=500){const t=mk("text",{x:x(v),y:H-padB+16,"text-anchor":"middle","font-size":10.5,fill:"#6C7686"});t.textContent=v;svg.appendChild(t);}
+  const ax=mk("text",{x:(padL+W-padR)/2,y:H-6,"text-anchor":"middle","font-size":10.5,fill:"#6C7686"});ax.textContent="puzzle rating";svg.appendChild(ax);
+  const ay=mk("text",{x:13,y:(padT+H-padB)/2,"text-anchor":"middle","font-size":10.5,fill:"#6C7686",transform:`rotate(-90 13 ${(padT+H-padB)/2})`});ay.textContent="popularity";svg.appendChild(ay);
   // sample to keep it light
   const step=Math.max(1,Math.floor(pts.length/900));
   const drawn=[];
@@ -482,11 +515,11 @@ function drawScatter(){
     const r=2+Math.min(7,Math.log10(p.NbPlays+1)*1.6);
     const cx=x(p.Rating),cy=y(p.Popularity);
     svg.appendChild(mk("circle",{cx,cy,r:r,
-      fill:ok?"rgba(76,100,80,.55)":"none",stroke:ok?"#3C6E4B":"#C3B79C","stroke-width":ok?0:1}));
+      fill:ok?"rgba(142,162,255,.55)":"none",stroke:ok?"#8EA2FF":"#3A4250","stroke-width":ok?0:1}));
     drawn.push({cx,cy,p,ok});
   }
   const sr=s.rating;
-  svg.appendChild(mk("line",{x1:x(sr),y1:padT,x2:x(sr),y2:H-padB,stroke:"#9A6B1F","stroke-dasharray":"3 3"}));
+  svg.appendChild(mk("line",{x1:x(sr),y1:padT,x2:x(sr),y2:H-padB,stroke:"#F5B547","stroke-dasharray":"3 3"}));
   // nearest-point hover (screen-space via bounding rect scale)
   svg.onmousemove=e=>{
     const rect=svg.getBoundingClientRect(), sx=W/rect.width, sy=H/rect.height;
@@ -504,29 +537,28 @@ function board(fen){
   const svg=el("board"); svg.innerHTML="";
   const NS="http://www.w3.org/2000/svg";
   const mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;};
-  const glyph={p:"♟",n:"♞",b:"♝",r:"♜",q:"♛",k:"♚",P:"♙",N:"♘",B:"♗",R:"♖",Q:"♕",K:"♔"};
   for(let r=0;r<8;r++)for(let c=0;c<8;c++){
-    svg.appendChild(mk("rect",{x:c*10,y:r*10,width:10,height:10,fill:(r+c)%2?"#6C7E63":"#E8DCC2"}));
+    svg.appendChild(mk("rect",{x:c*10,y:r*10,width:10,height:10,fill:(r+c)%2?"#7488A5":"#D9DFE8"}));
   }
   if(fen){
     const rows=fen.split(" ")[0].split("/");
     rows.forEach((row,r)=>{let c=0;for(const ch of row){ if(/\d/.test(ch)){c+=+ch;}else{
-      const g=glyph[ch]; const isW=ch===ch.toUpperCase();
-      const t=mk("text",{x:c*10+5,y:r*10+7.6,"text-anchor":"middle","font-size":8.2,
-        fill:isW?"#fbf8f0":"#15130f",stroke:isW?"#15130f":"none","stroke-width":isW?.25:0});
-      t.textContent=g; svg.appendChild(t); c++; }}});
+      const key=(ch===ch.toUpperCase()?"w":"b")+ch.toLowerCase();
+      const im=mk("image",{x:c*10+.5,y:r*10+.5,width:9,height:9,href:PIECES[key]});
+      svg.appendChild(im); c++; }}});
   }
 }
 
 function render(){
+  syncRanges();
   const s=state();
   el("ratingOut").textContent=s.rating; el("popOut").textContent=s.pop;
   el("playsOut").textContent=s.plays; el("rdOut").textContent=s.rd; el("bandOut").textContent=s.band;
 
   // data-quality strip
   const kept=DATA.filter(p=>passes(p,s)).length;
-  el("dq").textContent=`Rows in: ${DATA.length.toLocaleString()} → after quality gate: ${kept.toLocaleString()} (${Math.round(kept/DATA.length*100)}%).`+
-    (IS_REAL?"  Source: uploaded CSV.":"  Source: synthetic sample.");
+  el("dq").textContent=`${kept.toLocaleString()} of ${DATA.length.toLocaleString()} puzzles (${Math.round(kept/DATA.length*100)}%) pass the gate.`+
+    (IS_REAL?" Source: your CSV.":" Source: demo sample.");
 
   drawBox(); drawScatter();
 
@@ -537,12 +569,13 @@ function render(){
   const tb=el("drillBody"); tb.innerHTML="";
   currentDrill.forEach((p,i)=>{
     const tr=document.createElement("tr");
-    tr.innerHTML=`<td><span class="qbadge q-pass">${p.PuzzleId}</span></td>`+
+    tr.innerHTML=`<td><span class="qbadge">${p.PuzzleId}</span></td>`+
       `<td>${p.Themes.split(" ").slice(0,3).map(t=>`<span class="tag">${t}</span>`).join("")}</td>`+
       `<td class="r tnum">${p.Rating}</td><td class="r tnum">${p.Popularity}</td><td class="r tnum">${p.NbPlays.toLocaleString()}</td>`;
     tr.onclick=()=>{selPuzzle=p;board(p.FEN);
-      el("boardMeta").innerHTML=`<b>${p.PuzzleId}</b> · rating ${p.Rating} · RD ${p.RatingDeviation} · pop ${p.Popularity} · ${p.NbPlays.toLocaleString()} plays<br>${p.Themes}`;
+      el("boardMeta").innerHTML=`<b>${p.PuzzleId}</b>, rated ${p.Rating} (RD ${p.RatingDeviation})<br>Popularity ${p.Popularity}, ${p.NbPlays.toLocaleString()} plays<br>${p.Themes.split(" ").map(t=>`<span class="tag">${t}</span>`).join("")}`;
       [...tb.children].forEach(x=>x.classList.remove("sel")); tr.classList.add("sel");};
+    if(p===selPuzzle) tr.classList.add("sel");
     tb.appendChild(tr);
   });
   if(currentDrill.length){ if(!selPuzzle||!currentDrill.includes(selPuzzle)){tb.firstChild.onclick();} }
